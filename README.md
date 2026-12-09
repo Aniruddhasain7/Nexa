@@ -10,6 +10,8 @@ Built with the **MERN Stack** (React 19, Express.js 5, Node.js, MongoDB), **Gemi
 
 ---
 
+## ✨ Live Demo
+
 <p align="center">
   <a href="https://nexa-7.vercel.app/">
     <img src="https://img.shields.io/badge/LIVE_DEMO-VISIT%20NEXA-00F5FF?style=for-the-badge&logo=vercel&logoColor=white&labelColor=000000" alt="Live Demo" />
