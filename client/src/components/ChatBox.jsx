@@ -38,7 +38,6 @@ const Chatbot = () => {
   const [loading, setLoading] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [mode, setMode] = useState("text");
-  const [isPublished, setIsPublished] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
@@ -198,7 +197,6 @@ const Chatbot = () => {
         {
           chatId: selectedChat._id,
           prompt: textToSend,
-          isPublished,
         },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -328,18 +326,6 @@ const Chatbot = () => {
           </div>
         )}
       </div>
-
-      {mode === "image" && (
-        <label className="inline-flex items-center gap-2 mb-3 text-sm mx-auto">
-          <p className="text-xs">Publish Generated Image to Community</p>
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={isPublished}
-            onChange={(e) => setIsPublished(e.target.checked)}
-          />
-        </label>
-      )}
 
       {mediaFile && (
         <div

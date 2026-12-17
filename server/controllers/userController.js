@@ -98,28 +98,3 @@ export const updateUserProfile = async (req, res) => {
         return res.json({ success: false, message: error.message });
     }
 }
-
-export const getPublishedImages = async (req, res) => {
-    try {
-        const publishedImageMessages = await Chat.aggregate([
-            { $unwind: "$messages" },
-            {
-                $match: {
-                    "messages.isImage": true,
-                    "messages.isPublished": true
-                }
-            },
-            {
-                $project: {
-                    _id: 0,
-                    imageUrl: "$messages.content",
-                    userName: "$userName"
-                }
-            }
-        ]);
-        res.json({ success: true, images: publishedImageMessages.reverse() });
-    } catch (error) {
-        return res.json({ success: false, message: error.message });
-    }
-}
-

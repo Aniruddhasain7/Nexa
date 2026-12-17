@@ -89,7 +89,7 @@ export const textMessageController = async (req, res) => {
 export const imageMessageController = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { prompt, chatId, isPublished } = req.body;
+    const { prompt, chatId } = req.body;
 
     const chat = await Chat.findOne({ userId, _id: chatId });
 
@@ -127,7 +127,6 @@ export const imageMessageController = async (req, res) => {
       content: uploadResponse.url,
       timestamp: Date.now(),
       isImage: true,
-      isPublished,
     };
 
     chat.messages.push(reply);

@@ -4,7 +4,7 @@
   <img src="./assets/ss1.png" alt="Nexa" width="100%" style="border-radius: 12px;" />
 </p>
 
-Nexa is a **full-stack AI-powered chatbot application** that enables seamless interaction with advanced AI models. Chat via text or voice, capture live camera snapshots, perform multimodal analysis on images, PDF documents, and text files, generate stunning images from natural language prompts, and share your creations with a global community.
+Nexa is a **full-stack AI-powered chatbot application** that enables seamless interaction with advanced AI models. Chat via text or voice, capture live camera snapshots, perform multimodal analysis on images, PDF documents, and text files, generate stunning images from natural language prompts, and organize all your creations, uploads, and documents in a personal Media & Files library.
 
 Built with the **MERN Stack** (React 19, Express.js 5, Node.js, MongoDB), **Gemini AI (Multi-Model Fallback)**, **ImageKit CDN**, and **Tailwind CSS v4**, Nexa delivers instant, natural conversations with a premium dark/light-themed UI and comprehensive user controls.
 
@@ -39,10 +39,11 @@ Built with the **MERN Stack** (React 19, Express.js 5, Node.js, MongoDB), **Gemi
 - 📄 **PDF Document Analysis**: Upload **PDF (`.pdf`)** files for serverless-safe text extraction using **`unpdf`**, multi-page parsing, and AI summarization/Q&A.
 - 📝 **Plain Text Documents**: Upload `.txt` files with automated context injection into AI prompts.
 
-### 🖼️ AI Image Generation & Community Feed
+### 🖼️ AI Image Generation & Media Library
 
 - Generate AI images using ImageKit's dynamic AI Image Generation API
-- Publish creations to the community feed with a single click
+- Browse all AI-generated images, camera snapshots, uploaded photos, and PDF/text documents in **My Media & Files**
+- Filter by category, search by prompt or chat title, preview in lightbox, download assets, or jump directly back to the source chat
 - High-performance media storage & delivery via **ImageKit CDN**
 
 ### ⚙️ User Settings & Customization Modal
@@ -143,12 +144,12 @@ flowchart TB
 3. **Vision Processing**: The contextual payload (extracted text / image URL + prompt) is sent to **Gemini Vision**.
 4. **Result**: AI analysis is saved into the chat history in **MongoDB** and rendered in real time.
 
-#### 3. 🖼️ AI Image Generation & Community Feed Flow
+#### 3. 🖼️ AI Image Generation & Media Library Flow
 
 1. **Image Prompt**: User switches to Image Mode and submits a visual description.
 2. **Synthesis**: The backend requests image creation through **ImageKit's dynamic AI engine**.
 3. **Delivery**: ImageKit generates and hosts the image on its CDN, returning the URL to be saved in **MongoDB**.
-4. **Community Sharing**: The user can view the artwork in chat and optionally publish it to the global **Community Feed** with a single click.
+4. **Media Library Indexing**: All generated images, uploaded photos, camera snapshots, and documents are automatically organized in **My Media & Files** (`/media`) with category filtering, search, lightbox preview, download, and **Open in Chat** navigation.
 
 ---
 
@@ -163,7 +164,6 @@ flowchart TB
 | `POST` | `/api/user/google`           | Public   | Authenticate or sign up user via Firebase Google OAuth |
 | `POST` | `/api/user/data`             | Required | Retrieve current authenticated user details            |
 | `POST` | `/api/user/update-profile`   | Required | Update the user's display name                         |
-| `POST` | `/api/user/published-images` | Public   | Fetch all community-published AI generated images      |
 
 ### 💬 Chat Routes (`/api/chat`)
 
@@ -233,7 +233,7 @@ Nexa/
 │   │   ├── components/      # UI components (ChatBox, Camera, Settings, Message, Sidebar)
 │   │   ├── config/          # Firebase initialization
 │   │   ├── context/         # React Context state management (AppContext.jsx)
-│   │   ├── pages/           # Application pages (Community, Loading, Login)
+│   │   ├── pages/           # Application pages (MediaLibrary, Loading, Login)
 │   │   ├── App.jsx          # Root component & routing
 │   │   ├── index.css        # Global CSS & Tailwind styling
 │   │   └── main.jsx         # Entry point
@@ -366,6 +366,6 @@ Once running:
 
 - ⚡ **Real-time SSE Streaming** — Server-Sent Events for word-by-word streaming AI responses
 - 🧠 **RAG System** — Vector database integration (Pinecone/Chroma) for long-term document memory & retrieval
-- 💬 **Social Interactions** — Likes, comments, and tags on Community Feed art
+- 🗂️ **Media Collections & Tagging** — Custom folders, tags, and bulk export in My Media & Files
 - 🔗 **Public Chat Links** — Generate shareable web links for conversation transcripts
 - 📱 **Mobile App** — Native Android & iOS application using React Native

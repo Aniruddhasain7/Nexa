@@ -146,14 +146,14 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
       <div
         onClick={() => {
-          navigate("/community");
+          navigate("/media");
           setIsMenuOpen(false);
         }}
         className="flex items-center gap-3 p-2.5 mt-3 border border-gray-300 dark:border-white/15 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 transition-all"
       >
         <FiImage size={17} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
         <div className="flex flex-col text-xs font-medium text-gray-800 dark:text-gray-200">
-          <p>Community Images</p>
+          <p>My Media & Files</p>
         </div>
       </div>
 

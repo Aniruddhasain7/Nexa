@@ -2,7 +2,7 @@ import React from "react";
 import Sidebar from "./components/Sidebar";
 import { Route, Routes, useLocation } from "react-router-dom";
 import ChatBox from "./components/ChatBox";
-import Community from "./pages/Community";
+import MediaLibrary from "./pages/MediaLibrary";
 import { useState } from "react";
 import { FiMenu } from "react-icons/fi";
 import './assets/prism.css'
@@ -38,7 +38,7 @@ const App = () => {
             <Sidebar isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
             <Routes>
               <Route path="/" element={<ChatBox />} />
-              <Route path="/community" element={<Community />} />
+              <Route path="/media" element={<MediaLibrary />} />
             </Routes>
           </div>
         </div>

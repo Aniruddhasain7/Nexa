@@ -200,9 +200,9 @@ const Settings = () => {
           )}
         </div>
 
-        <div className="flex-1 p-6 overflow-y-auto max-h-[calc(90vh-80px)] md:max-h-[85vh]">
+        <div className="flex-1 min-h-0 p-5 md:p-6 overflow-y-auto md:max-h-[90vh]">
           {activeSettingsTab === "account" && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Account & Profile
@@ -212,24 +212,24 @@ const Settings = () => {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 flex flex-col sm:flex-row items-center gap-4">
-                <div className="relative">
-                  <div className="w-16 h-16 rounded-full bg-linear-to-tr from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-2xl font-bold shadow-lg ring-4 ring-cyan-500/20">
+              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 flex flex-col sm:flex-row items-center gap-3.5">
+                <div className="relative shrink-0">
+                  <div className="w-14 h-14 rounded-full bg-linear-to-tr from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-xl font-bold shadow-lg ring-4 ring-cyan-500/20">
                     {user?.name?.charAt(0)?.toUpperCase() || "U"}
                   </div>
                   <div
-                    className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 border-2 border-white dark:border-[#18161b] rounded-full"
+                    className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-[#18161b] rounded-full"
                     title="Online"
                   />
                 </div>
-                <div className="text-center sm:text-left flex-1">
-                  <h4 className="text-base font-semibold text-gray-900 dark:text-white">
+                <div className="text-center sm:text-left flex-1 min-w-0">
+                  <h4 className="text-base font-semibold text-gray-900 dark:text-white truncate">
                     {user?.name || "User"}
                   </h4>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                     {user?.email || "No email available"}
                   </p>
-                  <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+                  <div className="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
                     <FiShield size={11} /> Nexa Standard Member
                   </div>
                 </div>
@@ -237,7 +237,7 @@ const Settings = () => {
 
               <form
                 onSubmit={handleSaveName}
-                className="p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 space-y-3"
+                className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
@@ -260,7 +260,7 @@ const Settings = () => {
                       );
                     }}
                     placeholder="Enter your full name"
-                    className="flex-1 px-3.5 py-2 text-xs rounded-lg bg-white dark:bg-black/30 border border-gray-300 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/40 text-gray-900 dark:text-white placeholder:text-gray-400"
+                    className="flex-1 min-w-0 px-3.5 py-2 text-xs rounded-lg bg-white dark:bg-black/30 border border-gray-300 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/40 text-gray-900 dark:text-white placeholder:text-gray-400"
                   />
                   <button
                     type="submit"
@@ -269,7 +269,7 @@ const Settings = () => {
                       !nameInput.trim() ||
                       nameInput.trim() === user?.name
                     }
-                    className="px-4 py-2 text-xs font-medium text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF] rounded-lg shadow-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 text-xs font-medium text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF] rounded-lg shadow-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
                   >
                     {isUpdatingName ? (
                       <span className="animate-spin inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full" />
@@ -281,32 +281,32 @@ const Settings = () => {
                 </div>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400">
                   This name is displayed across conversations, message headers,
-                  and published community images.
+                  and your profile.
                 </p>
               </form>
 
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 space-y-2.5">
-                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 space-y-1">
+                <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 pb-1">
                   Account Details
                 </h4>
-                <div className="flex justify-between items-center py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">
+                <div className="flex justify-between items-center gap-4 py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
+                  <span className="text-gray-500 dark:text-gray-400 shrink-0">
                     Email Address
                   </span>
-                  <span className="font-mono text-gray-800 dark:text-gray-200">
+                  <span className="font-mono text-gray-800 dark:text-gray-200 truncate">
                     {user?.email}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">
+                <div className="flex justify-between items-center gap-4 py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
+                  <span className="text-gray-500 dark:text-gray-400 shrink-0">
                     User ID
                   </span>
-                  <span className="font-mono text-[11px] text-gray-800 dark:text-gray-300">
+                  <span className="font-mono text-[11px] text-gray-800 dark:text-gray-300 truncate">
                     {user?._id || user?.id || "N/A"}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-1.5 text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">
+                <div className="flex justify-between items-center gap-4 pt-1.5 text-xs">
+                  <span className="text-gray-500 dark:text-gray-400 shrink-0">
                     Account Status
                   </span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -315,7 +315,7 @@ const Settings = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-red-500/5 border border-red-500/20 space-y-3">
+              <div className="p-3.5 rounded-xl bg-red-500/5 border border-red-500/20 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h4 className="text-xs font-semibold text-red-600 dark:text-red-400">
