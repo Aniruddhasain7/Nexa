@@ -1,12 +1,16 @@
 # 🚀 Nexa — Intelligent AI Assistant
 
-<p align="center">
-  <img src="./assets/ss1.png" alt="Nexa" width="100%" style="border-radius: 12px;" />
-</p>
-
 Nexa is a **full-stack AI-powered chatbot application** that enables seamless interaction with advanced AI models. Chat via text or voice, capture live camera snapshots, perform multimodal analysis on images, PDF documents, and text files, generate stunning images from natural language prompts, and organize all your creations, uploads, and documents in a personal Media & Files library.
 
 Built with the **MERN Stack** (React 19, Express.js 5, Node.js, MongoDB), **Gemini AI (Multi-Model Fallback)**, **ImageKit CDN**, and **Tailwind CSS v4**, Nexa delivers instant, natural conversations with a premium dark/light-themed UI and comprehensive user controls.
+
+---
+
+## 🖥️ App Preview
+
+<p align="center">
+  <img src="./assets/ss1.png" alt="Nexa" width="100%" style="border-radius: 12px;" />
+</p>
 
 ---
 
