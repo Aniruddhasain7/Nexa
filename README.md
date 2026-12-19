@@ -26,51 +26,14 @@ Built with the **MERN Stack** (React 19, Express.js 5, Node.js, MongoDB), **Gemi
 
 ## 🌟 Features
 
-### 💬 AI Chat & Generation Control
-
-- Real-time chatbot powered by **Gemini AI** (`gemini-3.1-flash-lite`, `gemini-2.5-flash-lite`, `gemini-2.5-pro`) with automatic multi-model fallback via OpenAI-compatible SDK
-- Context-aware, multi-turn conversations
-- Persistent chat session history saved securely per user account
-
-### 📸 Live In-App Camera Capture
-
-- **Multi-Device Support**: Switch between front (selfie) and back (environment) cameras seamlessly
-- **Instant Preview & Retake**: Inspect your snapshot and confirm or retake before submitting directly to Gemini Vision for instant multimodal analysis
-
-### 📤 Multimodal Media & Document Analysis
-
-- 📷 **Image Analysis**: Upload images (`.jpeg`, `.png`, `.gif`, `.webp`, `.svg`) or snap live photos for visual AI context & processing via **Gemini Vision**.
-- 📄 **PDF Document Analysis**: Upload **PDF (`.pdf`)** files for serverless-safe text extraction using **`unpdf`**, multi-page parsing, and AI summarization/Q&A.
-- 📝 **Plain Text Documents**: Upload `.txt` files with automated context injection into AI prompts.
-
-### 🖼️ AI Image Generation & Media Library
-
-- Generate AI images using ImageKit's dynamic AI Image Generation API
-- Browse all AI-generated images, camera snapshots, uploaded photos, and PDF/text documents in **My Media & Files**
-- Filter by category, search by prompt or chat title, preview in lightbox, download assets, or jump directly back to the source chat
-- High-performance media storage & delivery via **ImageKit CDN**
-
-### ⚙️ User Settings & Customization Modal
-
-- **Profile Management**: Update your display name with instant synchronization across active conversations
-- **Theme Customization**: Toggle between sleek Dark Mode and clean Light Mode with persistent localStorage caching
-- **Data Export & Privacy**: Export entire chat histories in formatted JSON or securely purge all chat sessions with safety confirmation modals
-
-### 🔐 Multi-Method Authentication
-
-- Secure **JWT-based** email/password authentication
-- **Google Sign-In** integration via Firebase OAuth
-
-### 🎙️ Voice Input
-
-- Hands-free speech-to-text prompt input using microphone integration
-- Powered natively by the **Web Speech API** (`SpeechRecognition`)
-
-### 🎨 Modern UI / UX
-
-- Sleek modern design system with responsive layout for desktop and mobile devices
-- Dynamic markdown output rendering with syntax highlighting via **PrismJS** and one-click code copy
-- **Text / Image mode switcher** — seamlessly toggles between chat and image generation modes directly from the input bar
+- 💬 **AI Chat**: Real-time, multi-turn conversations powered by **Gemini AI** (`gemini-3.1-flash-lite`, `gemini-2.5-flash-lite`, `gemini-2.5-pro`) with automatic multi-model fallback and persistent chat history per user.
+- 📸 **Live Camera Capture**: Built-in camera with front/back device switching and instant preview/retake before submitting snapshots directly to **Gemini Vision**.
+- 📤 **Multimodal & Document Analysis**: Upload images (`.jpeg`, `.png`, `.gif`, `.webp`, `.svg`) for visual AI analysis, **PDFs** (`.pdf`) for multi-page text extraction via `unpdf`, and `.txt` files for automatic context injection.
+- 🖼️ **AI Image Generation & Media Library**: Generate images from prompts via **ImageKit AI**, then manage all generated art, snapshots, uploads, and documents in **My Media & Files** with category filters, search, lightbox preview, downloads, and **Open in Chat** links.
+- ⚙️ **Settings & Customization**: Update your display name in real time, toggle dark/light mode (saved in `localStorage`), export full chat history as JSON, or clear all sessions with confirmation modals.
+- 🔐 **Authentication**: Secure **JWT** email/password authentication alongside **Google Sign-In** via Firebase OAuth.
+- 🎙️ **Voice Input**: Hands-free speech-to-text prompt input powered natively by the **Web Speech API** (`SpeechRecognition`).
+- 🎨 **Modern UI / UX**: Responsive desktop/mobile layout, markdown rendering with **PrismJS** syntax highlighting and one-click code copy, plus a **Text / Image** mode switcher in the input bar.
 
 ---
 
