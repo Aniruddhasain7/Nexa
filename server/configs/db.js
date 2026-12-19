@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 
 let isConnected = false
+let listenersAttached = false
 
 const connectDB = async () => {
     if (isConnected || mongoose.connection.readyState >= 1) {
@@ -14,13 +15,16 @@ const connectDB = async () => {
             return
         }
 
-        mongoose.connection.on('connected', () => {
-            console.log('Database connected successfully')
-        })
+        if (!listenersAttached) {
+            mongoose.connection.on('connected', () => {
+                console.log('Database connected successfully')
+            })
 
-        mongoose.connection.on('error', (err) => {
-            console.error('MongoDB connection error:', err.message)
-        })
+            mongoose.connection.on('error', (err) => {
+                console.error('MongoDB connection error:', err.message)
+            })
+            listenersAttached = true
+        }
 
         const conn = await mongoose.connect(uri, {
             dbName: 'Nexa'

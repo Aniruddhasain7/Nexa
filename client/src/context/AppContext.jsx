@@ -117,6 +117,11 @@ export const AppContextProvider = ({ children }) => {
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
+      if (error.response?.status === 401) {
+        localStorage.removeItem("token");
+        setToken(null);
+        setUser(null);
+      }
     } finally {
       setLoadingUser(false);
     }
@@ -133,13 +138,13 @@ export const AppContextProvider = ({ children }) => {
       if (!data.success) {
         return toast.error(data.message);
       }
-      await fetchUserChats(false);
+      await fetchUserChats(false, true);
     } catch (error) {
       toast.error(error.message);
     }
   };
 
-  const fetchUserChats = async (autoCreate = true) => {
+  const fetchUserChats = async (autoCreate = true, selectFirst = false) => {
     try {
       if (!token) return;
       const { data } = await axios.get("/api/chat/get", {
@@ -155,7 +160,7 @@ export const AppContextProvider = ({ children }) => {
           }
         } else {
           setSelectedChat((prev) => {
-            if (!prev) return data.chats[0];
+            if (selectFirst || !prev) return data.chats[0];
             const current = data.chats.find((c) => c._id === prev._id);
             return current || data.chats[0];
           });
@@ -186,13 +191,13 @@ export const AppContextProvider = ({ children }) => {
   }, [sendWithEnter]);
 
   useEffect(() => {
-    if (user) {
+    if (user?._id) {
       fetchUserChats();
     } else {
       setChats([]);
       setSelectedChat(null);
     }
-  }, [user]);
+  }, [user?._id]);
 
   useEffect(() => {
     // Proactively wake up backend server on initial app load

@@ -38,22 +38,19 @@ const Settings = () => {
     setSendWithEnter,
   } = useAppContext();
 
-  const [nameInput, setNameInput] = useState(user?.name || "");
+  const [nameDraft, setNameDraft] = useState(null);
   const [isUpdatingName, setIsUpdatingName] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [isClearingChats, setIsClearingChats] = useState(false);
 
-  useEffect(() => {
-    if (user?.name) {
-      setNameInput(user.name);
-    }
-  }, [user?.name]);
+  const nameInput = nameDraft ?? user?.name ?? "";
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && isSettingsOpen) {
         setIsSettingsOpen(false);
+        setNameDraft(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -71,7 +68,10 @@ const Settings = () => {
       return toast("No changes made to name");
     }
     setIsUpdatingName(true);
-    await updateUserName(nameInput.trim());
+    const result = await updateUserName(nameInput.trim());
+    if (result?.success) {
+      setNameDraft(null);
+    }
     setIsUpdatingName(false);
   };
 
@@ -255,7 +255,7 @@ const Settings = () => {
                     value={nameInput}
                     onChange={(e) => {
                       const val = e.target.value;
-                      setNameInput(
+                      setNameDraft(
                         val ? val.charAt(0).toUpperCase() + val.slice(1) : ""
                       );
                     }}

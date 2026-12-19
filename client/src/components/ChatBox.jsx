@@ -30,6 +30,8 @@ const Chatbot = () => {
   const abortControllerRef = useRef(null);
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const previewHandedOffRef = useRef(false);
 
   const { selectedChat, theme, user, axios, token, fetchUserChats, autoScroll, sendWithEnter } =
     useAppContext();
@@ -59,7 +61,11 @@ const Chatbot = () => {
     return "file";
   };
 
-  const clearMedia = () => {
+  const clearMedia = (revoke = true) => {
+    if (revoke && mediaPreview && !previewHandedOffRef.current) {
+      URL.revokeObjectURL(mediaPreview);
+    }
+    previewHandedOffRef.current = false;
     setMediaFile(null);
     setMediaPreview(null);
     setMediaType(null);
@@ -91,16 +97,17 @@ const Chatbot = () => {
 
   const sendWithMedia = async () => {
     if (!user) return toast("Login to send a message");
+    if (!selectedChat?._id) return toast.error("Please create or select a chat first");
+    const promptCopy = prompt;
+    const previewUrl = mediaPreview;
     try {
       setLoading(true);
       const trimmedPrompt = prompt.trim();
       const formattedPrompt = trimmedPrompt
         ? trimmedPrompt.charAt(0).toUpperCase() + trimmedPrompt.slice(1)
         : "";
-      const promptCopy = prompt;
       setPrompt("");
 
-      const previewUrl = mediaPreview;
       const previewType = mediaType;
       const fileName = mediaFile.name;
       setMessages((prev) => [
@@ -127,7 +134,8 @@ const Chatbot = () => {
       form.append("chatId", selectedChat._id);
       if (formattedPrompt) form.append("prompt", formattedPrompt);
 
-      clearMedia();
+      previewHandedOffRef.current = Boolean(previewUrl);
+      clearMedia(false);
 
       abortControllerRef.current = new AbortController();
       const { data } = await axios.post("/api/message/upload-media", form, {
@@ -139,30 +147,32 @@ const Chatbot = () => {
       });
 
       if (data.success) {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
         setMessages((prev) => {
           const copy = [...prev];
-          const lastUser = [...copy]
-            .reverse()
-            .find((m) => m.role === "user" && m._isLocal);
-          if (lastUser) {
-            lastUser.mediaUrl = data.mediaUrl;
-            lastUser._isLocal = false;
+          for (let i = copy.length - 1; i >= 0; i--) {
+            if (copy[i].role === "user" && copy[i]._isLocal) {
+              copy[i] = { ...copy[i], mediaUrl: data.mediaUrl, _isLocal: false };
+              break;
+            }
           }
-          return copy;
+          return [...copy, data.reply];
         });
-        setMessages((prev) => [...prev, data.reply]);
         await fetchUserChats();
       } else {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
         toast.error(data.message);
         setPrompt(promptCopy);
         setMessages((prev) => prev.slice(0, -1));
       }
     } catch (error) {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setMessages((prev) => prev.slice(0, -1));
       if (error.name === "CanceledError" || error.name === "AbortError") {
-        setMessages((prev) => prev.slice(0, -1));
         return;
       }
-      toast.error(error.message);
+      setPrompt(promptCopy);
+      toast.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
       abortControllerRef.current = null;
@@ -174,9 +184,10 @@ const Chatbot = () => {
     if (!rawText.trim()) return;
     const textToSend =
       rawText.trim().charAt(0).toUpperCase() + rawText.trim().slice(1);
+    if (!user) return toast("Login to send message");
+    if (!selectedChat?._id) return toast.error("Please create or select a chat first");
 
     try {
-      if (!user) return toast("Login to send message");
       setLoading(true);
       const promptCopy = textToSend;
       setPrompt("");
@@ -210,13 +221,15 @@ const Chatbot = () => {
       } else {
         toast.error(data.message);
         setPrompt(promptCopy);
+        setMessages((prev) => prev.slice(0, -1));
       }
     } catch (error) {
+      setMessages((prev) => prev.slice(0, -1));
       if (error.name === "CanceledError" || error.name === "AbortError") {
-        setMessages((prev) => prev.slice(0, -1));
         return;
       }
-      toast.error(error.message);
+      setPrompt(textToSend);
+      toast.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
       abortControllerRef.current = null;
@@ -233,6 +246,11 @@ const Chatbot = () => {
   };
 
   const toggleRecording = () => {
+    if (isRecording && recognitionRef.current) {
+      recognitionRef.current.stop();
+      return;
+    }
+
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition)
@@ -241,6 +259,7 @@ const Chatbot = () => {
       );
 
     const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
     recognition.onstart = () => setIsRecording(true);
     recognition.onresult = (event) => {
       const rawTranscript = Array.from(event.results)
@@ -258,9 +277,13 @@ const Chatbot = () => {
     recognition.onerror = (event) => {
       toast.error("Speech recognition error: " + event.error);
       setIsRecording(false);
+      recognitionRef.current = null;
     };
-    recognition.onend = () => setIsRecording(false);
-    isRecording ? recognition.stop() : recognition.start();
+    recognition.onend = () => {
+      setIsRecording(false);
+      recognitionRef.current = null;
+    };
+    recognition.start();
   };
 
   const onStop = () => {
@@ -295,9 +318,20 @@ const Chatbot = () => {
 
   useEffect(
     () => () => {
-      if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+      if (mediaPreview && !previewHandedOffRef.current) {
+        URL.revokeObjectURL(mediaPreview);
+      }
     },
     [mediaPreview],
+  );
+
+  useEffect(
+    () => () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    },
+    [],
   );
 
   return (
@@ -374,7 +408,8 @@ const Chatbot = () => {
           </div>
 
           <button
-            onClick={clearMedia}
+            type="button"
+            onClick={() => clearMedia()}
             className="absolute top-2 right-2 p-1 rounded-full bg-gray-200 dark:bg-zinc-800
             hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors text-gray-500 dark:text-zinc-400 hover:text-red-500"
           >

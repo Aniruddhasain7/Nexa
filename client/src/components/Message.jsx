@@ -87,7 +87,7 @@ const Message = ({ message }) => {
           </div>
           {user ? (
             <div className="w-8 h-8 min-w-8 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-xs font-semibold">
-              {user.name.charAt(0)}
+              {user.name?.charAt(0)?.toUpperCase()}
             </div>
           ) : (
             <div className="w-8 h-8 min-w-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">

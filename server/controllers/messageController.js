@@ -41,15 +41,24 @@ const createGeminiCompletion = async (messages, models = GEMINI_MODELS) => {
 
 export const textMessageController = async (req, res) => {
   let clientDisconnected = false;
-  req.on("close", () => {
-    clientDisconnected = true;
+  res.on("close", () => {
+    if (!res.writableEnded) {
+      clientDisconnected = true;
+    }
   });
 
   try {
     const userId = req.user._id;
     const { chatId, prompt } = req.body;
 
+    if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
+      return res.json({ success: false, message: "Prompt cannot be empty" });
+    }
+
     const chat = await Chat.findOne({ userId, _id: chatId });
+    if (!chat) {
+      return res.json({ success: false, message: "Chat not found" });
+    }
 
     const { choices } = await createGeminiCompletion([
       {
@@ -82,6 +91,7 @@ export const textMessageController = async (req, res) => {
 
     return res.json({ success: true, reply });
   } catch (error) {
+    if (res.headersSent || clientDisconnected) return;
     return res.json({ success: false, message: error.message });
   }
 };
@@ -91,7 +101,14 @@ export const imageMessageController = async (req, res) => {
     const userId = req.user._id;
     const { prompt, chatId } = req.body;
 
+    if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
+      return res.json({ success: false, message: "Prompt cannot be empty" });
+    }
+
     const chat = await Chat.findOne({ userId, _id: chatId });
+    if (!chat) {
+      return res.json({ success: false, message: "Chat not found" });
+    }
 
     chat.messages.push({
       role: "user",
@@ -104,8 +121,9 @@ export const imageMessageController = async (req, res) => {
     }
 
     const encodedPrompt = encodeURIComponent(prompt);
+    const endpoint = (process.env.IMAGEKIT_URL_ENDPOINT || "").replace(/\/$/, "");
 
-    const generatedImageUrl = `${process.env.IMAGEKIT_URL_ENDPOINT}/ik-genimg-prompt-${encodedPrompt}/nexa/${Date.now()}.png?tr=w-800,h-800`;
+    const generatedImageUrl = `${endpoint}/ik-genimg-prompt-${encodedPrompt}/nexa/${Date.now()}.png?tr=w-800,h-800`;
 
     const aiImageResponse = await axios.get(generatedImageUrl, {
       responseType: "arraybuffer",
