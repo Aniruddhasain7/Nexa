@@ -4,6 +4,9 @@ import bcrypt from "bcryptjs";
 import Chat from "../models/Chat.js";
 
 const generateToken=(id)=>{
+    if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is not configured.')
+    }
     return jwt.sign({id}, process.env.JWT_SECRET, {
         expiresIn: '30d'
     })
@@ -12,14 +15,15 @@ const generateToken=(id)=>{
 export const googleAuth = async (req, res) => {
     const { name, email, googleId } = req.body;
     try {
-        if (!email || !googleId) {
+        const normalizedEmail = email?.trim().toLowerCase();
+        if (!normalizedEmail || !googleId) {
             return res.json({ success: false, message: "Invalid Google account data" });
         }
-        let user = await User.findOne({ email });
+        let user = await User.findOne({ email: normalizedEmail });
         if (!user) {
             user = await User.create({ 
-                name: name?.trim() || email.split('@')[0], 
-                email, 
+                name: name?.trim() || normalizedEmail.split('@')[0], 
+                email: normalizedEmail, 
                 password: googleId + (process.env.JWT_SECRET || 'nexa_secret') 
             });
         }
@@ -35,14 +39,15 @@ export const registerUser=async (req, res)=>{
     const { name, email, password }=req.body;
 
     try {
-        if (!name?.trim() || !email?.trim() || !password) {
+        const normalizedEmail = email?.trim().toLowerCase();
+        if (!name?.trim() || !normalizedEmail || !password) {
             return res.json({success: false, message: "Name, email, and password are required"})
         }
-        const userExists=await User.findOne({email})
+        const userExists=await User.findOne({email: normalizedEmail})
         if(userExists){
             return res.json({success: false, message: "User already exists"})
         }
-        const user=await User.create({name: name.trim(), email: email.trim(), password})
+        const user=await User.create({name: name.trim(), email: normalizedEmail, password})
         const token=generateToken(user._id)
         res.json({success: true, token})
     } catch (error) {
@@ -53,10 +58,11 @@ export const registerUser=async (req, res)=>{
 export const loginUser=async (req, res)=>{
     const { email, password }=req.body
     try {
-        if (!email || !password) {
+        const normalizedEmail = email?.trim().toLowerCase();
+        if (!normalizedEmail || !password) {
             return res.json({success: false, message: "Email and password are required"})
         }
-        const user=await User.findOne({email})
+        const user=await User.findOne({email: normalizedEmail})
         if(user) {
             const isMatch=await bcrypt.compare(password, user.password)
             if(isMatch){

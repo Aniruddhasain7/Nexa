@@ -102,11 +102,11 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
       <div className="flex-1 overflow-y-scroll mt-2 text-sm space-y-2.5">
         {chats
           .filter((chat) =>
-            chat.messages[0]
-              ? chat.messages[0]?.content
+            chat.messages?.[0]
+              ? (chat.messages[0]?.content || "")
                   .toLowerCase()
                   .includes(search.toLowerCase())
-              : chat.name.toLowerCase().includes(search.toLowerCase())
+              : (chat.name || "").toLowerCase().includes(search.toLowerCase())
           )
           .map((chat) => (
             <div

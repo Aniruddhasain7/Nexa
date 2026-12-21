@@ -292,12 +292,14 @@ const Chatbot = () => {
 
   useEffect(() => {
     if (selectedChat) {
-      setMessages(selectedChat.messages);
+      setMessages(selectedChat.messages || []);
       const randomChatBox =
         CHATBOX_PLACEHOLDERS[
           Math.floor(Math.random() * CHATBOX_PLACEHOLDERS.length)
         ];
       setChatBoxPlaceholder(randomChatBox);
+    } else {
+      setMessages([]);
     }
   }, [selectedChat]);
   useEffect(() => {
