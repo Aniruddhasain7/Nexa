@@ -14,7 +14,9 @@ export const AppContextProvider = ({ children }) => {
   const [selectedChat, setSelectedChat] = useState(null);
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
   const [token, setToken] = useState(localStorage.getItem("token") || null);
-  const [loadingUser, setLoadingUser] = useState(true);
+  const [loadingUser, setLoadingUser] = useState(() =>
+    Boolean(localStorage.getItem("token"))
+  );
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isWakingServer, setIsWakingServer] = useState(true);
 
