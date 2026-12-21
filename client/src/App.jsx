@@ -22,7 +22,12 @@ const App = () => {
     isAuthenticating ||
     (token && (loadingUser || isWakingServer || serverError))
   ) {
-    return <Loading isWakingServer={isWakingServer} error={serverError} onRetry={wakeUpServer} />;
+    return (
+      <Loading
+        error={serverError}
+        onRetry={() => wakeUpServer({ force: true })}
+      />
+    );
   }
   return (
     <>

@@ -1,39 +1,49 @@
 import mongoose from 'mongoose'
 
-let isConnected = false
+let connectionPromise = null
 let listenersAttached = false
 
 const connectDB = async () => {
-    if (isConnected || mongoose.connection.readyState >= 1) {
+    if (mongoose.connection.readyState === 1) {
         return
     }
 
-    try {
-        const uri = process.env.MONGODB_URI
-        if (!uri) {
-            console.error('MongoDB connection error: MONGODB_URI environment variable is not defined.')
-            return
-        }
+    if (connectionPromise) {
+        return connectionPromise
+    }
 
-        if (!listenersAttached) {
-            mongoose.connection.on('connected', () => {
-                console.log('Database connected successfully')
-            })
+    const uri = process.env.MONGODB_URI
+    if (!uri) {
+        const err = new Error('MONGODB_URI environment variable is not defined.')
+        console.error('MongoDB connection error:', err.message)
+        throw err
+    }
 
-            mongoose.connection.on('error', (err) => {
-                console.error('MongoDB connection error:', err.message)
-            })
-            listenersAttached = true
-        }
+    if (!listenersAttached) {
+        mongoose.connection.on('connected', () => {
+            console.log('Database connected successfully')
+        })
 
-        const conn = await mongoose.connect(uri, {
+        mongoose.connection.on('error', (err) => {
+            console.error('MongoDB connection error:', err.message)
+        })
+        listenersAttached = true
+    }
+
+    connectionPromise = mongoose
+        .connect(uri, {
             dbName: 'Nexa'
         })
-        isConnected = !!conn.connections[0].readyState
-        console.log('Ready to use Nexa database')
-    } catch (error) {
-        console.error('Failed to connect to MongoDB:', error.message)
-    }
+        .then(() => {
+            console.log('Ready to use Nexa database')
+        })
+        .catch((error) => {
+            connectionPromise = null
+            console.error('Failed to connect to MongoDB:', error.message)
+            throw error
+        })
+
+    return connectionPromise
 }
 
 export default connectDB

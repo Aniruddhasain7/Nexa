@@ -97,6 +97,10 @@ const Login = () => {
       }
       return;
     }
+    if (error.response?.status === 429) {
+      toast.error("Too many requests. Please wait a moment and try again.");
+      return;
+    }
     toast.error(error.response?.data?.message || error.message);
   };
 

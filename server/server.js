@@ -7,11 +7,26 @@ import chatRouter from './routes/chatRoutes.js'
 import messageRouter from './routes/messageRoutes.js'
 
 const app = express()
-connectDB()
+app.set('trust proxy', 1)
 app.use(cors())
 app.use(express.json())
 
-app.get('/',(req, res)=> res.send('Server is Live!'))
+connectDB().catch(() => {})
+
+app.get('/', (req, res) => res.send('Server is Live!'))
+
+app.use('/api', async (req, res, next) => {
+    try {
+        await connectDB()
+        next()
+    } catch (error) {
+        return res.status(503).json({
+            success: false,
+            message: 'Database connection unavailable. Please try again.'
+        })
+    }
+})
+
 app.use('/api/user', userRouter)
 app.use('/api/chat', chatRouter)
 app.use('/api/message', messageRouter)
