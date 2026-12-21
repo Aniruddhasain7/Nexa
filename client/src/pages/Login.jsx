@@ -75,22 +75,36 @@ const Login = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, wakeUpServer } = useAppContext();
+  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, wakeUpServer, isWakeUpError } = useAppContext();
   const navigate = useNavigate();
+
+  const handleAuthError = async (error, retryRequest) => {
+    if (error.code === "auth/popup-closed-by-user") return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      toast.error("No internet connection. Please check your network and try again.");
+      return;
+    }
+    if (isWakeUpError(error)) {
+      const awake = await wakeUpServer();
+      if (awake && retryRequest) {
+        try {
+          await retryRequest();
+        } catch (retryError) {
+          toast.error(retryError.response?.data?.message || retryError.message);
+        }
+      } else if (!awake) {
+        toast.error("Unable to reach the server. Please check your connection and try again.");
+      }
+      return;
+    }
+    toast.error(error.response?.data?.message || error.message);
+  };
 
   const handleGoogleAuth = async () => {
     if (isAuthenticating) return;
-    try {
-      setIsAuthenticating(true);
-      const result = await signInWithPopup(auth, provider);
-      const { user } = result;
-      const { displayName: name, email, uid: googleId } = user;
-
-      const { data } = await axios.post("/api/user/google", {
-        name,
-        email,
-        googleId,
-      });
+    let payload = null;
+    const submitGoogle = async () => {
+      const { data } = await axios.post("/api/user/google", payload);
       if (data.success) {
         localStorage.setItem("token", data.token);
         setToken(data.token);
@@ -100,14 +114,17 @@ const Login = () => {
       } else {
         toast.error(data.message);
       }
+    };
+
+    try {
+      setIsAuthenticating(true);
+      const result = await signInWithPopup(auth, provider);
+      const { user } = result;
+      const { displayName: name, email, uid: googleId } = user;
+      payload = { name, email, googleId };
+      await submitGoogle();
     } catch (error) {
-      if (error.code === "auth/popup-closed-by-user") return;
-      if (!error.response || error.response.status >= 502) {
-        toast.error("Server is waking up, please wait a moment...");
-        wakeUpServer();
-        return;
-      }
-      toast.error(error.response?.data?.message || error.message);
+      await handleAuthError(error, payload ? submitGoogle : null);
     } finally {
       setIsAuthenticating(false);
     }
@@ -117,9 +134,7 @@ const Login = () => {
     e.preventDefault();
     if (isAuthenticating) return;
     const url = state === "login" ? "/api/user/login" : "/api/user/register";
-
-    try {
-      setIsAuthenticating(true);
+    const submitForm = async () => {
       const { data } = await axios.post(url, { name, email, password });
       if (data.success) {
         localStorage.setItem("token", data.token);
@@ -130,13 +145,13 @@ const Login = () => {
       } else {
         toast.error(data.message);
       }
+    };
+
+    try {
+      setIsAuthenticating(true);
+      await submitForm();
     } catch (error) {
-      if (!error.response || error.response.status >= 502) {
-        toast.error("Server is waking up, please wait a moment...");
-        wakeUpServer();
-        return;
-      }
-      toast.error(error.response?.data?.message || error.message);
+      await handleAuthError(error, submitForm);
     } finally {
       setIsAuthenticating(false);
     }

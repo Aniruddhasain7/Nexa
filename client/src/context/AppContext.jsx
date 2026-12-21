@@ -1,9 +1,40 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 
 axios.defaults.baseURL = import.meta.env.VITE_SERVER_URL;
+
+const WAKE_UP_MAX_ATTEMPTS = 24;
+const WAKE_UP_RETRY_DELAY_MS = 2500;
+const WAKE_UP_TIMEOUT_MS = 10000;
+
+const isWakeUpError = (error) => {
+  if (!error) return false;
+  if (typeof navigator !== "undefined" && !navigator.onLine) return false;
+  const status = error.response?.status;
+  if (status) {
+    return status === 502 || status === 503 || status === 504;
+  }
+  return true;
+};
+
+const getServerErrorMessage = (error) => {
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return "No internet connection. Please check your network and try again.";
+  }
+  const status = error?.response?.status;
+  if (status >= 502 && status <= 504) {
+    return "Server is currently unavailable. Please try again later.";
+  }
+  if (status) {
+    return error.response?.data?.message || `Server error (${status}). Please try again later.`;
+  }
+  if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
+    return "Connection to the server timed out. Please try again.";
+  }
+  return error?.message || "Unable to reach the server. Please check your network connection.";
+};
 
 const AppContext = createContext();
 
@@ -19,6 +50,16 @@ export const AppContextProvider = ({ children }) => {
   );
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isWakingServer, setIsWakingServer] = useState(true);
+  const [serverError, setServerError] = useState(null);
+  const wakeUpPromiseRef = useRef(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeSettingsTab, setActiveSettingsTab] = useState("account");
@@ -102,6 +143,7 @@ export const AppContextProvider = ({ children }) => {
       setLoadingUser(false);
       return;
     }
+    let waking = false;
     try {
       const { data } = await axios.post(
         "/api/user/data",
@@ -119,6 +161,11 @@ export const AppContextProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
+      if (isWakeUpError(error)) {
+        waking = true;
+        wakeUpServer();
+        return;
+      }
       toast.error(error.response?.data?.message || error.message);
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
@@ -126,7 +173,9 @@ export const AppContextProvider = ({ children }) => {
         setUser(null);
       }
     } finally {
-      setLoadingUser(false);
+      if (!waking) {
+        setLoadingUser(false);
+      }
     }
   };
 
@@ -202,62 +251,66 @@ export const AppContextProvider = ({ children }) => {
     }
   }, [user?._id]);
 
-  const wakeUpServer = async () => {
-    setIsWakingServer(true);
-    const maxAttempts = 20;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        await axios.get("/", { timeout: 10000 });
-        setIsWakingServer(false);
-        return true;
-      } catch {
-        if (attempt === maxAttempts) {
-          setIsWakingServer(false);
-          return false;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 2500));
-      }
+  const wakeUpServer = useCallback(() => {
+    if (wakeUpPromiseRef.current) {
+      return wakeUpPromiseRef.current;
     }
-    setIsWakingServer(false);
-    return false;
-  };
 
-  useEffect(() => {
-    let active = true;
-    const initWakeUp = async () => {
-      const maxAttempts = 20;
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        if (!active) return;
-        try {
-          await axios.get("/", { timeout: 10000 });
-          if (active) setIsWakingServer(false);
-          return;
-        } catch {
-          if (!active) return;
-          if (attempt === maxAttempts) {
+    setServerError(null);
+    setIsWakingServer(true);
+
+    const promise = (async () => {
+      try {
+        for (let attempt = 1; attempt <= WAKE_UP_MAX_ATTEMPTS; attempt++) {
+          if (!isMountedRef.current) return false;
+
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            setServerError("No internet connection. Please check your network and try again.");
             setIsWakingServer(false);
-            return;
+            return false;
           }
-          await new Promise((resolve) => setTimeout(resolve, 2500));
+
+          try {
+            await axios.get("/", { timeout: WAKE_UP_TIMEOUT_MS });
+            if (!isMountedRef.current) return false;
+            setServerError(null);
+            setIsWakingServer(false);
+            return true;
+          } catch (error) {
+            if (!isMountedRef.current) return false;
+
+            if (!isWakeUpError(error) || attempt === WAKE_UP_MAX_ATTEMPTS) {
+              setServerError(getServerErrorMessage(error));
+              setIsWakingServer(false);
+              return false;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, WAKE_UP_RETRY_DELAY_MS));
+          }
         }
+        return false;
+      } finally {
+        wakeUpPromiseRef.current = null;
       }
-    };
-    initWakeUp();
-    return () => {
-      active = false;
-    };
+    })();
+
+    wakeUpPromiseRef.current = promise;
+    return promise;
   }, []);
 
   useEffect(() => {
-    if (isWakingServer) return;
+    wakeUpServer();
+  }, [wakeUpServer]);
+
+  useEffect(() => {
+    if (isWakingServer || serverError) return;
     if (token) {
       fetchUser(token);
     } else {
       setUser(null);
       setLoadingUser(false);
     }
-  }, [token, isWakingServer]);
+  }, [token, isWakingServer, serverError]);
 
   const value = {
     navigate,
@@ -276,7 +329,9 @@ export const AppContextProvider = ({ children }) => {
     isAuthenticating,
     setIsAuthenticating,
     isWakingServer,
+    serverError,
     wakeUpServer,
+    isWakeUpError,
     fetchUserChats,
     token,
     setToken,
