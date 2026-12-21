@@ -85,7 +85,7 @@ const Login = () => {
       return;
     }
     if (isWakeUpError(error)) {
-      const awake = await wakeUpServer();
+      const awake = await wakeUpServer({ showLoadingImmediately: true });
       if (awake && retryRequest) {
         try {
           await retryRequest();

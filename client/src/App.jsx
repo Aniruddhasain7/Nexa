@@ -20,14 +20,18 @@ const App = () => {
   if (
     pathname === '/loading' ||
     isAuthenticating ||
-    (token && (loadingUser || isWakingServer || serverError))
+    isWakingServer ||
+    serverError
   ) {
     return (
       <Loading
         error={serverError}
-        onRetry={() => wakeUpServer({ force: true })}
+        onRetry={() => wakeUpServer({ showLoadingImmediately: true, force: true })}
       />
     );
+  }
+  if (token && loadingUser) {
+    return <div className="bg-linear-to-b from-[#242124] to-[#000000] min-h-dvh w-full" />;
   }
   return (
     <>
