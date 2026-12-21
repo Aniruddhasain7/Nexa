@@ -127,20 +127,20 @@ const Settings = () => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md transition-all duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-md transition-all duration-300">
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl max-h-[90vh] flex flex-col md:flex-row rounded-2xl bg-white dark:bg-[#18161b] text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col md:flex-row rounded-2xl bg-white dark:bg-[#18161b] text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
       >
         <button
           onClick={() => setIsSettingsOpen(false)}
-          className="absolute top-4 right-4 z-10 p-2 text-gray-400 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 p-2 text-gray-400 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           aria-label="Close Settings"
         >
           <FiX size={20} />
         </button>
 
-        <div className="w-full md:w-64 p-5 bg-gray-50/80 dark:bg-[#121115]/80 border-b md:border-b-0 md:border-r border-gray-200 dark:border-white/10 flex flex-col shrink-0">
+        <div className="w-full md:w-64 p-4 md:p-5 bg-gray-50/80 dark:bg-[#121115]/80 border-b md:border-b-0 md:border-r border-gray-200 dark:border-white/10 flex flex-col shrink-0">
           <div className="flex items-center gap-2.5 pb-4 mb-3 border-b border-gray-200 dark:border-white/10">
             <img
               src={logo}
@@ -289,7 +289,7 @@ const Settings = () => {
                 <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 pb-1">
                   Account Details
                 </h4>
-                <div className="flex justify-between items-center gap-4 py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
                   <span className="text-gray-500 dark:text-gray-400 shrink-0">
                     Email Address
                   </span>
@@ -297,7 +297,7 @@ const Settings = () => {
                     {user?.email}
                   </span>
                 </div>
-                <div className="flex justify-between items-center gap-4 py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-1.5 border-b border-gray-200/60 dark:border-white/5 text-xs">
                   <span className="text-gray-500 dark:text-gray-400 shrink-0">
                     User ID
                   </span>
@@ -305,7 +305,7 @@ const Settings = () => {
                     {user?._id || user?.id || "N/A"}
                   </span>
                 </div>
-                <div className="flex justify-between items-center gap-4 pt-1.5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 pt-1.5 text-xs">
                   <span className="text-gray-500 dark:text-gray-400 shrink-0">
                     Account Status
                   </span>
@@ -445,7 +445,7 @@ const Settings = () => {
                   Chat Interaction Behavior
                 </h4>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-medium text-gray-800 dark:text-gray-200">
                       Auto-Scroll on New Responses
@@ -454,7 +454,7 @@ const Settings = () => {
                       Automatically scroll conversation to bottom as AI replies.
                     </p>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
+                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
                     <input
                       type="checkbox"
                       checked={autoScroll}
@@ -465,7 +465,7 @@ const Settings = () => {
                   </label>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-gray-200/60 dark:border-white/5">
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-gray-200/60 dark:border-white/5">
                   <div>
                     <p className="text-xs font-medium text-gray-800 dark:text-gray-200">
                       Press Enter to Send
@@ -474,7 +474,7 @@ const Settings = () => {
                       Press Shift + Enter to add a new line without sending.
                     </p>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
+                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
                     <input
                       type="checkbox"
                       checked={sendWithEnter}
@@ -500,28 +500,28 @@ const Settings = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 text-center">
-                  <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="p-2.5 sm:p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 text-center">
+                  <p className="text-xl sm:text-2xl font-bold text-cyan-600 dark:text-cyan-400">
                     {chats.length}
                   </p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                     Saved Chats
                   </p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 text-center">
-                  <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <div className="p-2.5 sm:p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 text-center">
+                  <p className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400">
                     {totalMessagesCount}
                   </p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                     Total Messages
                   </p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 text-center">
-                  <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                <div className="p-2.5 sm:p-3.5 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 text-center">
+                  <p className="text-xl sm:text-2xl font-bold text-purple-600 dark:text-purple-400">
                     {totalImagesCount}
                   </p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                     Images Generated
                   </p>
                 </div>

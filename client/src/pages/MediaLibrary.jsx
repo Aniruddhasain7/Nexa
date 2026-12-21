@@ -142,7 +142,7 @@ const MediaLibrary = () => {
   };
 
   return (
-    <div className="flex-1 h-full overflow-y-auto p-6 pt-14 md:pt-8 xl:px-12 2xl:px-16">
+    <div className="flex-1 min-w-0 h-full overflow-y-auto p-4 pt-14 md:p-6 md:pt-8 xl:px-12 2xl:px-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -176,7 +176,7 @@ const MediaLibrary = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             const isActive = activeCategory === cat.id;
@@ -185,7 +185,7 @@ const MediaLibrary = () => {
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
+                className={`inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer border shrink-0 whitespace-nowrap ${
                   isActive
                     ? "bg-linear-to-r from-[#00E5FF]/15 to-[#0096FF]/15 text-[#0084FF] dark:text-[#00E5FF] border-[#0096FF]/40 shadow-xs"
                     : "bg-gray-50 dark:bg-white/5 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10"
@@ -208,7 +208,7 @@ const MediaLibrary = () => {
         </div>
 
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-8">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 pb-8">
             {filteredItems.map((item) => {
               const isImage = item.type === "image";
               const isPdf = item.type === "pdf";
@@ -338,11 +338,11 @@ const MediaLibrary = () => {
       {previewItem && (
         <div
           onClick={() => setPreviewItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#18161b] border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
+            className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-[#18161b] border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
           >
             <button
               type="button"
@@ -371,11 +371,11 @@ const MediaLibrary = () => {
                   {moment(previewItem.timestamp).format("MMM D, YYYY • h:mm A")}
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={(e) => handleDownload(e, previewItem)}
-                  className="px-3.5 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/15 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  className="flex-1 sm:flex-initial justify-center px-3.5 py-2 text-xs font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/15 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <FiDownload size={14} />
                   Download
@@ -383,7 +383,7 @@ const MediaLibrary = () => {
                 <button
                   type="button"
                   onClick={() => openInChat(previewItem)}
-                  className="px-3.5 py-2 text-xs font-medium text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF] rounded-xl hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5"
+                  className="flex-1 sm:flex-initial justify-center px-3.5 py-2 text-xs font-medium text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF] rounded-xl hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <FiMessageSquare size={14} />
                   Open in Chat

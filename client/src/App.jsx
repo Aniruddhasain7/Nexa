@@ -13,11 +13,13 @@ import { Toaster } from 'react-hot-toast'
 import Settings from "./components/Settings";
 
 const App = () => {
-  const { user, loadingUser, isAuthenticating } = useAppContext();
+  const { user, loadingUser, isAuthenticating, isWakingServer } = useAppContext();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  if (pathname === '/loading' || loadingUser || isAuthenticating) return <Loading />;
+  if (pathname === '/loading' || loadingUser || isAuthenticating || isWakingServer) {
+    return <Loading isWakingServer={isWakingServer} />;
+  }
   return (
     <>
       <Toaster />
@@ -25,16 +27,16 @@ const App = () => {
       {user && !isMenuOpen && (
         <button
           onClick={() => setIsMenuOpen(true)}
-          className="absolute top-3 left-3 p-1.5 rounded-lg md:hidden text-gray-700 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors z-10 cursor-pointer"
+          className="fixed top-3 left-3 p-2 rounded-xl md:hidden text-gray-700 dark:text-white bg-white/80 dark:bg-[#18161b]/80 backdrop-blur-md border border-gray-200/70 dark:border-white/10 shadow-xs hover:bg-white dark:hover:bg-white/15 transition-colors z-30 cursor-pointer"
           aria-label="Open menu"
         >
-          <FiMenu size={26} />
+          <FiMenu size={22} />
         </button>
       )}
 
       {user ? (
-        <div className="dark:bg-linear-to-b from-[#242124] to-[#000000] dark:text-white ">
-          <div className="flex h-screen w-screen">
+        <div className="dark:bg-linear-to-b from-[#242124] to-[#000000] dark:text-white overflow-x-hidden">
+          <div className="flex h-dvh w-full overflow-hidden">
             <Sidebar isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
             <Routes>
               <Route path="/" element={<ChatBox />} />
@@ -43,7 +45,7 @@ const App = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-linear-to-b from-[#242124] to-[#000000] flex items-center justify-center h-screen w-screen">
+        <div className="bg-linear-to-b from-[#242124] to-[#000000] flex items-center justify-center min-h-dvh w-full px-4 py-6">
           <Login />
         </div>
       )}

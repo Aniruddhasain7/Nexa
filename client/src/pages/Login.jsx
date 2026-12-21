@@ -45,7 +45,7 @@ const Input = ({
             type === "password" ? (showPassword ? "text" : "password") : type
           }
           placeholder={placeholder}
-          className="w-full bg-transparent outline-none text-white placeholder-gray-500"
+          className="w-full bg-transparent outline-none text-base sm:text-sm text-white placeholder-gray-500"
           value={value}
           onChange={onChange}
           required={required}
@@ -75,7 +75,7 @@ const Login = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating } = useAppContext();
+  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, wakeUpServer } = useAppContext();
   const navigate = useNavigate();
 
   const handleGoogleAuth = async () => {
@@ -102,6 +102,11 @@ const Login = () => {
       }
     } catch (error) {
       if (error.code === "auth/popup-closed-by-user") return;
+      if (!error.response || error.response.status >= 502) {
+        toast.error("Server is waking up, please wait a moment...");
+        wakeUpServer();
+        return;
+      }
       toast.error(error.response?.data?.message || error.message);
     } finally {
       setIsAuthenticating(false);
@@ -126,6 +131,11 @@ const Login = () => {
         toast.error(data.message);
       }
     } catch (error) {
+      if (!error.response || error.response.status >= 502) {
+        toast.error("Server is waking up, please wait a moment...");
+        wakeUpServer();
+        return;
+      }
       toast.error(error.response?.data?.message || error.message);
     } finally {
       setIsAuthenticating(false);
@@ -139,7 +149,7 @@ const Login = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4 m-auto items-start p-8 py-12 w-88 sm:w-98
+      className="flex flex-col gap-4 m-auto items-start p-6 py-8 sm:p-8 sm:py-12 w-full max-w-[24.5rem]
       text-gray-300 rounded-2xl shadow-2xl border border-white/10
       bg-white/5 backdrop-blur-xl"
     >

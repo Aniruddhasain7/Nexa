@@ -213,21 +213,21 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
   const isDark = theme === "dark";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 animate-in fade-in duration-200">
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity"
         onClick={() => handleClose(true)}
       />
 
       <div
-        className={`relative w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl border flex flex-col z-10 transition-all ${
+        className={`relative w-full max-w-2xl max-h-[94dvh] rounded-3xl overflow-hidden shadow-2xl border flex flex-col z-10 transition-all ${
           isDark
             ? "bg-[#18181b] border-white/15 text-white shadow-black/80"
             : "bg-white border-primary/20 text-gray-800 shadow-xl"
         }`}
       >
         <div
-          className={`flex items-center justify-between px-5 py-4 border-b ${
+          className={`flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4 border-b shrink-0 ${
             isDark ? "border-white/10" : "border-gray-100"
           }`}
         >
@@ -260,7 +260,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
           </button>
         </div>
 
-        <div className="relative bg-black aspect-4/3 sm:aspect-16/10 w-full overflow-hidden flex items-center justify-center">
+        <div className="relative bg-black aspect-3/4 sm:aspect-16/10 max-h-[60dvh] w-full overflow-hidden flex items-center justify-center">
           {isFlashing && (
             <div className="absolute inset-0 bg-white z-40 animate-out fade-out duration-200 pointer-events-none" />
           )}
@@ -343,7 +343,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
         </div>
 
         <div
-          className={`px-6 py-4 flex items-center justify-between border-t ${
+          className={`px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-t shrink-0 ${
             isDark ? "border-white/10 bg-[#141416]" : "border-gray-100 bg-gray-50/80"
           }`}
         >
@@ -427,7 +427,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
                   <select
                     value={selectedDeviceId}
                     onChange={(e) => setSelectedDeviceId(e.target.value)}
-                    className={`text-xs px-2 py-1.5 rounded-xl border outline-none cursor-pointer ${
+                    className={`text-xs px-2 py-1.5 rounded-xl border outline-none cursor-pointer max-w-[110px] sm:max-w-[160px] truncate ${
                       isDark
                         ? "bg-zinc-800 border-white/10 text-zinc-300"
                         : "bg-white border-gray-200 text-gray-700"

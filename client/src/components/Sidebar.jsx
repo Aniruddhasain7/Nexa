@@ -29,7 +29,6 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
     setActiveSettingsTab,
   } = useAppContext();
   const [search, setSearch] = useState("");
-  const [activeChatActionsId, setActiveChatActionsId] = useState(null);
 
   const deleteChat = async (e, chatId) => {
     try {
@@ -55,22 +54,33 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
   };
 
   return (
-    <div
-      className={`flex flex-col h-screen min-w-72 p-5 dark:bg-linear-to-b from-[#242124]/30 to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-all duration-500 max-md:absolute left-0 z-1 ${
-        !isMenuOpen && "max-md:-translate-x-full"
-      }`}
-    >
-      <img
-        src={theme === "dark" ? logo_full : logo_full_dark}
-        alt="Nexa Logo"
-        className="w-full max-w-48"
-      />
-      <button
-        onClick={createNewChat}
-        className="flex justify-center items-center w-full py-2 mt-8 text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF] text-sm font-medium rounded-md cursor-pointer shadow-md hover:opacity-95 transition-opacity"
+    <>
+      {isMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
+          onClick={() => setIsMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <div
+        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 p-5 bg-white/95 dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-linear-to-b from-[#242124]/30 to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
+          !isMenuOpen && "max-md:-translate-x-full"
+        }`}
       >
-        <span className="mr-2 text-xl font-bold">+</span>New Chat
-      </button>
+        <img
+          src={theme === "dark" ? logo_full : logo_full_dark}
+          alt="Nexa Logo"
+          className="w-full max-w-44 md:max-w-48"
+        />
+        <button
+          onClick={() => {
+            createNewChat();
+            setIsMenuOpen(false);
+          }}
+          className="flex justify-center items-center w-full py-2 mt-6 md:mt-8 text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF] text-sm font-medium rounded-md cursor-pointer shadow-md hover:opacity-95 transition-opacity"
+        >
+          <span className="mr-2 text-xl font-bold">+</span>New Chat
+        </button>
 
       <div className="flex items-center gap-2 p-2.5 mt-4 border border-gray-400 dark:border-white/20 rounded-md">
         <FiSearch className="text-gray-400 text-base shrink-0" />
@@ -101,19 +111,9 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
           .map((chat) => (
             <div
               onClick={() => {
-                if (window.innerWidth < 768) {
-                  if (activeChatActionsId !== chat._id) {
-                    setActiveChatActionsId(chat._id);
-                  } else {
-                    navigate("/");
-                    setSelectedChat(chat);
-                    setIsMenuOpen(false);
-                    setActiveChatActionsId(null);
-                  }
-                } else {
-                  navigate("/");
-                  setSelectedChat(chat);
-                }
+                navigate("/");
+                setSelectedChat(chat);
+                setIsMenuOpen(false);
               }}
               key={chat._id}
               className="p-2.5 px-3.5 dark:bg-[#31407c]/10 border border-gray-300 dark:border-[#60899f]/15 rounded-md cursor-pointer flex justify-between items-center group hover:border-[#00E5FF]/40 transition-colors"
@@ -130,11 +130,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
               </div>
               <button
                 type="button"
-                className={`p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-colors cursor-pointer shrink-0 rounded-md hover:bg-red-500/10 ${
-                  activeChatActionsId === chat._id
-                    ? "block"
-                    : "hidden md:group-hover:block"
-                }`}
+                className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-all cursor-pointer shrink-0 rounded-md hover:bg-red-500/10 md:opacity-0 md:group-hover:opacity-100"
                 title="Delete chat"
                 onClick={(e) => deleteChat(e, chat._id)}
               >
@@ -207,12 +203,13 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
       <button
         onClick={() => setIsMenuOpen(false)}
-        className="absolute top-3 right-3 p-1 rounded-lg md:hidden text-gray-700 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+        className="absolute top-3 right-3 p-1.5 rounded-lg md:hidden text-gray-700 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
         aria-label="Close menu"
       >
         <FiX size={20} />
       </button>
-    </div>
+      </div>
+    </>
   );
 };
 

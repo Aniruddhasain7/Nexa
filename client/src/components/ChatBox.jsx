@@ -335,16 +335,16 @@ const Chatbot = () => {
   );
 
   return (
-    <div className="flex-1 flex flex-col justify-between m-5 md:m-10 xl:mx-20 max-md:mt-14 2xl:pr-10">
-      <div ref={containerRef} className="flex-1 mb-5 overflow-y-scroll">
+    <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-3 pt-14 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-10 md:pt-10 xl:mx-20 2xl:pr-10">
+      <div ref={containerRef} className="flex-1 min-h-0 mb-3 md:mb-5 overflow-y-auto overflow-x-hidden">
         {messages.length === 0 && (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-primary">
+          <div className="h-full flex flex-col items-center justify-center gap-2 text-primary px-2">
             <img
               src={theme === "dark" ? logo_full : logo_full_dark}
               alt=""
-              className="w-full max-w-56 sm:max-w-68"
+              className="w-full max-w-44 sm:max-w-68"
             />
-            <p className="mt-5 text-2xl sm:text-5xl text-center text-gray-400 dark:text-white">
+            <p className="mt-4 sm:mt-5 text-xl sm:text-4xl lg:text-5xl text-center text-gray-400 dark:text-white leading-snug">
               {chatBoxPlaceholder}
             </p>
           </div>
@@ -363,23 +363,23 @@ const Chatbot = () => {
 
       {mediaFile && (
         <div
-          className="relative flex items-center gap-3 mb-3 mx-auto w-full max-w-2xl
+          className="relative flex items-center gap-3 mb-2.5 md:mb-3 mx-auto w-full max-w-2xl
           bg-primary/20 dark:bg-[#18181b]/90 dark:backdrop-blur-md border border-primary/30 dark:border-white/10
-          shadow-md dark:shadow-black/40 rounded-2xl px-4 py-3"
+          shadow-md dark:shadow-black/40 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3"
         >
           {mediaType === "image" && mediaPreview && (
             <img
               src={mediaPreview}
               alt="preview"
-              className="h-20 w-20 object-cover rounded-xl border border-primary/20 shadow"
+              className="h-16 w-16 sm:h-20 sm:w-20 object-cover rounded-xl border border-primary/20 shadow shrink-0"
             />
           )}
           {mediaType === "pdf" && (
             <div
-              className="h-20 w-20 flex flex-col items-center justify-center rounded-xl
+              className="h-16 w-16 sm:h-20 sm:w-20 flex flex-col items-center justify-center rounded-xl shrink-0
               bg-red-500/15 dark:bg-red-950/40 border border-red-500/30 text-red-500 shadow"
             >
-              <FaFilePdf size={28} />
+              <FaFilePdf size={24} />
               <span className="text-[10px] font-semibold mt-1 text-red-500 tracking-wider">
                 PDF
               </span>
@@ -387,11 +387,11 @@ const Chatbot = () => {
           )}
           {mediaType === "file" && (
             <div
-              className="h-20 w-20 flex flex-col items-center justify-center rounded-xl
+              className="h-16 w-16 sm:h-20 sm:w-20 flex flex-col items-center justify-center rounded-xl shrink-0
               bg-primary/20 dark:bg-[#27272a]/70 border border-primary/30 dark:border-white/10"
             >
-              <span className="text-2xl">📄</span>
-              <span className="text-[10px] mt-1 text-gray-500 dark:text-zinc-400 truncate w-16 text-center">
+              <span className="text-xl sm:text-2xl">📄</span>
+              <span className="text-[10px] mt-1 text-gray-500 dark:text-zinc-400 truncate w-14 sm:w-16 text-center">
                 {mediaFile.name.split(".").pop().toUpperCase()}
               </span>
             </div>
@@ -421,7 +421,7 @@ const Chatbot = () => {
       <form
         onSubmit={onSubmit}
         className="bg-primary/20 dark:bg-[#18181b]/90 dark:backdrop-blur-md border border-primary/30
-        dark:border-white/10 shadow-xs dark:shadow-2xl dark:shadow-black/50 rounded-full w-full max-w-187.5 p-2 sm:p-2.5 pl-3.5 sm:pl-4.5 pr-2.5 sm:pr-3 mx-auto flex gap-2.5 sm:gap-3 items-end focus-within:border-primary/50 focus-within:dark:border-white/20 transition-all"
+        dark:border-white/10 shadow-xs dark:shadow-2xl dark:shadow-black/50 rounded-3xl w-full max-w-187.5 p-1.5 sm:p-2.5 pl-2.5 sm:pl-4.5 pr-2 sm:pr-3 mx-auto flex gap-1.5 sm:gap-3 items-end focus-within:border-primary/50 focus-within:dark:border-white/20 transition-all"
       >
         <input
           ref={fileInputRef}
@@ -564,7 +564,7 @@ const Chatbot = () => {
             }
           }}
           placeholder={mediaFile ? "Add a message" : "Ask anything..."}
-          className="flex-1 w-full text-sm outline-none bg-transparent text-gray-800 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 resize-none max-h-40 py-1.5 leading-relaxed overflow-y-auto"
+          className="flex-1 min-w-0 w-full text-base sm:text-sm outline-none bg-transparent text-gray-800 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 resize-none max-h-36 sm:max-h-40 py-1.5 leading-relaxed overflow-y-auto"
           required={!mediaFile}
         />
 

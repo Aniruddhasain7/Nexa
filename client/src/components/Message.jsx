@@ -13,7 +13,7 @@ const MediaAttachment = ({ mediaUrl, mediaType, isLocal }) => {
       <img
         src={mediaUrl}
         alt="attachment"
-        className={`max-w-xs rounded-xl mt-1 border border-primary/20 shadow
+        className={`w-full max-w-[260px] sm:max-w-xs rounded-xl mt-1 border border-primary/20 shadow
           ${isLocal ? "opacity-70" : "opacity-100"} transition-opacity`}
       />
     );
@@ -67,8 +67,8 @@ const Message = ({ message }) => {
   return (
     <div>
       {message.role === "user" ? (
-        <div className="flex items-start justify-end my-4 gap-2">
-          <div className="flex flex-col gap-1 p-3 px-4 bg-sky-50/90 border border-sky-200/80 dark:border-0 dark:bg-[#1f2430] dark:backdrop-blur-md shadow-xs dark:shadow-md dark:shadow-black/30 rounded-2xl max-w-2xl">
+        <div className="flex items-start justify-end my-3 sm:my-4 gap-2 min-w-0">
+          <div className="flex flex-col gap-1 p-2.5 px-3 sm:p-3 sm:px-4 bg-sky-50/90 border border-sky-200/80 dark:border-0 dark:bg-[#1f2430] dark:backdrop-blur-md shadow-xs dark:shadow-md dark:shadow-black/30 rounded-2xl max-w-[85%] sm:max-w-2xl min-w-0">
             <MediaAttachment
               mediaUrl={message.mediaUrl}
               mediaType={message.mediaType}
@@ -81,37 +81,37 @@ const Message = ({ message }) => {
               </p>
             )}
 
-            <span className="text-xs text-sky-700/60 dark:text-slate-400 mt-0.5">
+            <span className="text-[11px] sm:text-xs text-sky-700/60 dark:text-slate-400 mt-0.5">
               {moment(message.timestamp).fromNow()}
             </span>
           </div>
           {user ? (
-            <div className="w-8 h-8 min-w-8 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-xs font-semibold">
+            <div className="w-7 h-7 min-w-7 sm:w-8 sm:h-8 sm:min-w-8 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-xs font-semibold shrink-0">
               {user.name?.charAt(0)?.toUpperCase()}
             </div>
           ) : (
-            <div className="w-8 h-8 min-w-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
-              <FaUser size={13} />
+            <div className="w-7 h-7 min-w-7 sm:w-8 sm:h-8 sm:min-w-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 shrink-0">
+              <FaUser size={12} />
             </div>
           )}
         </div>
       ) : (
         <div
-          className="inline-flex flex-col gap-2 p-3 px-4 max-w-2xl bg-gray-100/90 border border-gray-200/90
-          dark:border-0 dark:bg-[#121214]/95 dark:backdrop-blur-md shadow-xs dark:shadow-md dark:shadow-black/50 rounded-2xl my-4"
+          className="inline-flex flex-col gap-2 p-2.5 px-3 sm:p-3 sm:px-4 max-w-[95%] sm:max-w-2xl min-w-0 overflow-x-auto bg-gray-100/90 border border-gray-200/90
+          dark:border-0 dark:bg-[#121214]/95 dark:backdrop-blur-md shadow-xs dark:shadow-md dark:shadow-black/50 rounded-2xl my-3 sm:my-4"
         >
           {message.isImage ? (
             <img
               src={message.content}
               alt=""
-              className="w-full max-w-md mt-2 rounded-xl"
+              className="w-full max-w-full sm:max-w-md mt-1 sm:mt-2 rounded-xl"
             />
           ) : (
-            <div className="text-sm text-gray-900 dark:text-zinc-200 reset-tw leading-relaxed">
+            <div className="text-sm text-gray-900 dark:text-zinc-200 reset-tw leading-relaxed min-w-0">
               <Markdown>{message.content}</Markdown>
             </div>
           )}
-          <span className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
+          <span className="text-[11px] sm:text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
             {moment(message.timestamp).fromNow()}
           </span>
         </div>

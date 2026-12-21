@@ -16,6 +16,7 @@ export const AppContextProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("token") || null);
   const [loadingUser, setLoadingUser] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [isWakingServer, setIsWakingServer] = useState(true);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeSettingsTab, setActiveSettingsTab] = useState("account");
@@ -199,19 +200,62 @@ export const AppContextProvider = ({ children }) => {
     }
   }, [user?._id]);
 
+  const wakeUpServer = async () => {
+    setIsWakingServer(true);
+    const maxAttempts = 20;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await axios.get("/", { timeout: 10000 });
+        setIsWakingServer(false);
+        return true;
+      } catch {
+        if (attempt === maxAttempts) {
+          setIsWakingServer(false);
+          return false;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+    }
+    setIsWakingServer(false);
+    return false;
+  };
+
   useEffect(() => {
-    // Proactively wake up backend server on initial app load
-    axios.get("/").catch(() => {});
+    let active = true;
+    const initWakeUp = async () => {
+      const maxAttempts = 20;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (!active) return;
+        try {
+          await axios.get("/", { timeout: 10000 });
+          if (active) setIsWakingServer(false);
+          return;
+        } catch {
+          if (!active) return;
+          if (attempt === maxAttempts) {
+            setIsWakingServer(false);
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+        }
+      }
+    };
+    initWakeUp();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
+    if (isWakingServer) return;
     if (token) {
       fetchUser(token);
     } else {
       setUser(null);
       setLoadingUser(false);
     }
-  }, [token]);
+  }, [token, isWakingServer]);
 
   const value = {
     navigate,
@@ -229,6 +273,8 @@ export const AppContextProvider = ({ children }) => {
     setLoadingUser,
     isAuthenticating,
     setIsAuthenticating,
+    isWakingServer,
+    wakeUpServer,
     fetchUserChats,
     token,
     setToken,
