@@ -19,7 +19,6 @@ const App = () => {
   const { pathname } = useLocation();
   if (
     pathname === '/loading' ||
-    isAuthenticating ||
     (token && (isWakingServer || serverError))
   ) {
     return (
@@ -27,7 +26,7 @@ const App = () => {
         <Toaster />
         <Loading
           error={token ? serverError : null}
-          onRetry={() => wakeUpServer({ force: true })}
+          onRetry={wakeUpServer}
         />
       </>
     );
@@ -38,6 +37,11 @@ const App = () => {
   return (
     <>
       <Toaster />
+      {isAuthenticating && (
+        <div className="fixed inset-0 z-50">
+          <Loading />
+        </div>
+      )}
       <Settings />
       {user && !isMenuOpen && (
         <button

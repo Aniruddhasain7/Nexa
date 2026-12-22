@@ -6,13 +6,9 @@ import toast from "react-hot-toast";
 const serverUrl = (import.meta.env.VITE_SERVER_URL || "").replace(/\/+$/, "");
 axios.defaults.baseURL = serverUrl;
 
-const WAKE_UP_MAX_ATTEMPTS = 4;
-const WAKE_UP_RETRY_DELAYS_MS = [5000, 10000, 15000];
-const WAKE_UP_TIMEOUT_MS = 45000;
-const WAKE_UP_COOLDOWN_MS = 15000;
-
-const isTimeoutError = (error) =>
-  error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT";
+const SERVER_TIMEOUT_MS = 60000;
+const WAKE_UP_INITIAL_DELAY_MS = 5000;
+const WAKE_UP_MAX_DELAY_MS = 60000;
 
 const isWakeUpError = (error) => {
   if (!error) return false;
@@ -60,7 +56,6 @@ export const AppContextProvider = ({ children }) => {
   const [isWakingServer, setIsWakingServer] = useState(true);
   const [serverError, setServerError] = useState(null);
   const wakeUpPromiseRef = useRef(null);
-  const lastWakeUpFailureRef = useRef(0);
   const isMountedRef = useRef(true);
   const fetchingTokenRef = useRef(null);
 
@@ -164,7 +159,7 @@ export const AppContextProvider = ({ children }) => {
         {},
         {
           headers: { Authorization: `Bearer ${activeToken}` },
-          timeout: WAKE_UP_TIMEOUT_MS,
+          timeout: SERVER_TIMEOUT_MS,
         },
       );
       setIsWakingServer(false);
@@ -282,7 +277,7 @@ export const AppContextProvider = ({ children }) => {
     }
   }, [user?._id]);
 
-  const wakeUpServer = useCallback(({ force = false } = {}) => {
+  const wakeUpServer = useCallback(() => {
     if (wakeUpPromiseRef.current) {
       return wakeUpPromiseRef.current;
     }
@@ -293,50 +288,36 @@ export const AppContextProvider = ({ children }) => {
       return Promise.resolve(false);
     }
 
-    const sinceLastFailure = Date.now() - lastWakeUpFailureRef.current;
-    if (!force && lastWakeUpFailureRef.current > 0 && sinceLastFailure < WAKE_UP_COOLDOWN_MS) {
-      return Promise.resolve(false);
-    }
-
     setServerError(null);
     setIsWakingServer(true);
 
     const promise = (async () => {
+      let retryDelay = WAKE_UP_INITIAL_DELAY_MS;
       try {
-        for (let attempt = 1; attempt <= WAKE_UP_MAX_ATTEMPTS; attempt++) {
-          if (!isMountedRef.current) return false;
-
+        while (isMountedRef.current) {
           if (typeof navigator !== "undefined" && !navigator.onLine) {
-            lastWakeUpFailureRef.current = Date.now();
             setServerError("No internet connection. Please check your network and try again.");
             setIsWakingServer(false);
             return false;
           }
 
           try {
-            await axios.get("/", { timeout: WAKE_UP_TIMEOUT_MS });
+            await axios.get("/", { timeout: SERVER_TIMEOUT_MS });
             if (!isMountedRef.current) return false;
-            lastWakeUpFailureRef.current = 0;
             setServerError(null);
             setIsWakingServer(false);
             return true;
           } catch (error) {
             if (!isMountedRef.current) return false;
 
-            if (!isWakeUpError(error) || (!isTimeoutError(error) && attempt === WAKE_UP_MAX_ATTEMPTS)) {
-              lastWakeUpFailureRef.current = Date.now();
+            if (!isWakeUpError(error)) {
               setServerError(getServerErrorMessage(error));
               setIsWakingServer(false);
               return false;
             }
 
-            const delay =
-              WAKE_UP_RETRY_DELAYS_MS[attempt - 1] ??
-              WAKE_UP_RETRY_DELAYS_MS[WAKE_UP_RETRY_DELAYS_MS.length - 1];
-            await new Promise((resolve) => setTimeout(resolve, delay));
-            if (isTimeoutError(error) && attempt === WAKE_UP_MAX_ATTEMPTS) {
-              attempt -= 1;
-            }
+            await new Promise((resolve) => setTimeout(resolve, retryDelay));
+            retryDelay = Math.min(retryDelay * 2, WAKE_UP_MAX_DELAY_MS);
           }
         }
         return false;

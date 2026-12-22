@@ -6,7 +6,6 @@ import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../config/firebase";
 import { useNavigate } from "react-router-dom";
-import Loading from "./Loading";
 
 const Input = ({
   value,
@@ -94,39 +93,19 @@ const Login = () => {
       return;
     }
     if (isWakeUpError(error)) {
-      const awake = await wakeUpServer({ force: true });
+      const awake = await wakeUpServer();
       if (awake && retryRequest) {
-        const retryDelays = [3000, 6000];
-        for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
-          try {
-            await retryRequest();
-            return;
-          } catch (retryError) {
-            if (typeof navigator !== "undefined" && !navigator.onLine) {
-              toast.error("No internet connection. Please check your network and try again.");
-              return;
-            }
-            if (retryError.response?.status === 429) {
-              toast.error("Too many requests. Please wait a moment and try again.");
-              return;
-            }
-            if (!isWakeUpError(retryError)) {
-              toast.error(retryError.response?.data?.message || retryError.message);
-              return;
-            }
-            if (attempt < retryDelays.length) {
-              await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
-            } else if (
-              retryError?.code === "ECONNABORTED" ||
-              retryError?.code === "ETIMEDOUT"
-            ) {
-              return;
-            } else {
-              toast.error("Server is currently unavailable. Please try again later.");
-              return;
-            }
-          }
+        try {
+          await retryRequest();
+        } catch (retryError) {
+          toast.error(
+            retryError.response?.status === 429
+              ? "Too many requests. Please wait a moment and try again."
+              : retryError.response?.data?.message || retryError.message
+          );
         }
+      } else if (!awake) {
+        toast.error("Unable to reach the server. Please check your connection and try again.");
       }
       return;
     }
@@ -141,7 +120,9 @@ const Login = () => {
     if (isAuthenticating) return;
     let payload = null;
     const submitGoogle = async () => {
-      const { data } = await axios.post("/api/user/google", payload);
+      const { data } = await axios.post("/api/user/google", payload, {
+        timeout: 60000,
+      });
       if (data.success) {
         localStorage.setItem("token", data.token);
         setToken(data.token);
@@ -177,7 +158,11 @@ const Login = () => {
     if (isAuthenticating) return;
     const url = state === "login" ? "/api/user/login" : "/api/user/register";
     const submitForm = async () => {
-      const { data } = await axios.post(url, { name, email, password });
+      const { data } = await axios.post(
+        url,
+        { name, email, password },
+        { timeout: 60000 }
+      );
       if (data.success) {
         localStorage.setItem("token", data.token);
         setToken(data.token);
@@ -185,6 +170,9 @@ const Login = () => {
         toast.success(state === "login" ? "Logged in successfully!" : "Account created successfully!");
         navigate("/");
       } else {
+        setName("");
+        setEmail("");
+        setPassword("");
         toast.error(data.message);
       }
     };
@@ -200,10 +188,6 @@ const Login = () => {
       setIsAuthenticating(false);
     }
   };
-
-  if (isAuthenticating) {
-    return <Loading />;
-  }
 
   return (
     <form
