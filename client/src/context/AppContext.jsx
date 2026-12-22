@@ -1,44 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
 
 const serverUrl = (import.meta.env.VITE_SERVER_URL || "").replace(/\/+$/, "");
 axios.defaults.baseURL = serverUrl;
-
-const SERVER_TIMEOUT_MS = 60000;
-const WAKE_UP_INITIAL_DELAY_MS = 5000;
-const WAKE_UP_MAX_DELAY_MS = 60000;
-
-const isWakeUpError = (error) => {
-  if (!error) return false;
-  if (typeof navigator !== "undefined" && !navigator.onLine) return false;
-  const status = error.response?.status;
-  if (status) {
-    return status === 502 || status === 503 || status === 504;
-  }
-  return true;
-};
-
-const getServerErrorMessage = (error) => {
-  if (!serverUrl) {
-    return "Server URL is not configured. Please check deployment settings.";
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    return "No internet connection. Please check your network and try again.";
-  }
-  const status = error?.response?.status;
-  if (status === 429) {
-    return "Too many requests. Please wait a moment and try again.";
-  }
-  if (status >= 502 && status <= 504) {
-    return "Server is currently unavailable. Please try again later.";
-  }
-  if (status) {
-    return error.response?.data?.message || `Server error (${status}). Please try again later.`;
-  }
-  return "Unable to reach the server. Please check your network connection.";
-};
+axios.defaults.timeout = 90000;
 
 const AppContext = createContext();
 
@@ -53,18 +20,7 @@ export const AppContextProvider = ({ children }) => {
     Boolean(localStorage.getItem("token"))
   );
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [isWakingServer, setIsWakingServer] = useState(true);
-  const [serverError, setServerError] = useState(null);
-  const wakeUpPromiseRef = useRef(null);
-  const isMountedRef = useRef(true);
   const fetchingTokenRef = useRef(null);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeSettingsTab, setActiveSettingsTab] = useState("account");
@@ -152,17 +108,14 @@ export const AppContextProvider = ({ children }) => {
       return;
     }
     fetchingTokenRef.current = activeToken;
-    let waking = false;
     try {
       const { data } = await axios.post(
         "/api/user/data",
         {},
         {
           headers: { Authorization: `Bearer ${activeToken}` },
-          timeout: SERVER_TIMEOUT_MS,
         },
       );
-      setIsWakingServer(false);
       if (data.success) {
         setUser(data.user);
       } else {
@@ -172,19 +125,6 @@ export const AppContextProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      if (isWakeUpError(error)) {
-        const wakePromise = wakeUpServer();
-        if (wakeUpPromiseRef.current) {
-          waking = true;
-          wakePromise.finally(() => {
-            if (isMountedRef.current) setLoadingUser(false);
-          });
-          return;
-        }
-        setIsWakingServer(false);
-        return;
-      }
-      setIsWakingServer(false);
       toast.error(
         error.response?.status === 429
           ? "Too many requests. Please wait a moment and try again."
@@ -199,9 +139,7 @@ export const AppContextProvider = ({ children }) => {
       if (fetchingTokenRef.current === activeToken) {
         fetchingTokenRef.current = null;
       }
-      if (!waking) {
-        setLoadingUser(false);
-      }
+      setLoadingUser(false);
     }
   };
 
@@ -277,65 +215,13 @@ export const AppContextProvider = ({ children }) => {
     }
   }, [user?._id]);
 
-  const wakeUpServer = useCallback(() => {
-    if (wakeUpPromiseRef.current) {
-      return wakeUpPromiseRef.current;
-    }
-
-    if (!serverUrl) {
-      setServerError("Server URL is not configured. Please check deployment settings.");
-      setIsWakingServer(false);
-      return Promise.resolve(false);
-    }
-
-    setServerError(null);
-    setIsWakingServer(true);
-
-    const promise = (async () => {
-      let retryDelay = WAKE_UP_INITIAL_DELAY_MS;
-      try {
-        while (isMountedRef.current) {
-          if (typeof navigator !== "undefined" && !navigator.onLine) {
-            setServerError("No internet connection. Please check your network and try again.");
-            setIsWakingServer(false);
-            return false;
-          }
-
-          try {
-            await axios.get("/", { timeout: SERVER_TIMEOUT_MS });
-            if (!isMountedRef.current) return false;
-            setServerError(null);
-            setIsWakingServer(false);
-            return true;
-          } catch (error) {
-            if (!isMountedRef.current) return false;
-
-            if (!isWakeUpError(error)) {
-              setServerError(getServerErrorMessage(error));
-              setIsWakingServer(false);
-              return false;
-            }
-
-            await new Promise((resolve) => setTimeout(resolve, retryDelay));
-            retryDelay = Math.min(retryDelay * 2, WAKE_UP_MAX_DELAY_MS);
-          }
-        }
-        return false;
-      } finally {
-        wakeUpPromiseRef.current = null;
-      }
-    })();
-
-    wakeUpPromiseRef.current = promise;
-    return promise;
+  useEffect(() => {
+    // Wake up Render backend in the background as soon as the app loads
+    if (!serverUrl) return;
+    fetch(`${serverUrl}/`, { mode: "cors" }).catch(() => {});
   }, []);
 
   useEffect(() => {
-    wakeUpServer();
-  }, [wakeUpServer]);
-
-  useEffect(() => {
-    if (isWakingServer || serverError) return;
     if (token) {
       if (!user) {
         fetchUser(token);
@@ -344,7 +230,7 @@ export const AppContextProvider = ({ children }) => {
       setUser(null);
       setLoadingUser(false);
     }
-  }, [token, isWakingServer, serverError]);
+  }, [token]);
 
   const value = {
     navigate,
@@ -362,10 +248,6 @@ export const AppContextProvider = ({ children }) => {
     setLoadingUser,
     isAuthenticating,
     setIsAuthenticating,
-    isWakingServer,
-    serverError,
-    wakeUpServer,
-    isWakeUpError,
     fetchUserChats,
     token,
     setToken,

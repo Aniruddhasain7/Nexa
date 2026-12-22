@@ -13,21 +13,15 @@ import { Toaster } from 'react-hot-toast'
 import Settings from "./components/Settings";
 
 const App = () => {
-  const { user, token, loadingUser, isAuthenticating, isWakingServer, serverError, wakeUpServer } = useAppContext();
+  const { user, token, loadingUser, isAuthenticating } = useAppContext();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  if (
-    pathname === '/loading' ||
-    (token && (isWakingServer || serverError))
-  ) {
+  if (pathname === '/loading') {
     return (
       <>
         <Toaster />
-        <Loading
-          error={token ? serverError : null}
-          onRetry={wakeUpServer}
-        />
+        <Loading />
       </>
     );
   }
