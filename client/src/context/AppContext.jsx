@@ -9,7 +9,6 @@ axios.defaults.baseURL = serverUrl;
 const WAKE_UP_MAX_ATTEMPTS = 4;
 const WAKE_UP_RETRY_DELAYS_MS = [5000, 10000, 15000];
 const WAKE_UP_TIMEOUT_MS = 45000;
-const WAKE_UP_DETECT_DELAY_MS = 2500;
 const WAKE_UP_COOLDOWN_MS = 15000;
 
 const isTimeoutError = (error) =>
@@ -58,7 +57,7 @@ export const AppContextProvider = ({ children }) => {
     Boolean(localStorage.getItem("token"))
   );
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [isWakingServer, setIsWakingServer] = useState(false);
+  const [isWakingServer, setIsWakingServer] = useState(true);
   const [serverError, setServerError] = useState(null);
   const wakeUpPromiseRef = useRef(null);
   const lastWakeUpFailureRef = useRef(0);
@@ -159,11 +158,6 @@ export const AppContextProvider = ({ children }) => {
     }
     fetchingTokenRef.current = activeToken;
     let waking = false;
-    const detectTimer = setTimeout(() => {
-      if (isMountedRef.current) {
-        setIsWakingServer(true);
-      }
-    }, WAKE_UP_DETECT_DELAY_MS);
     try {
       const { data } = await axios.post(
         "/api/user/data",
@@ -173,7 +167,6 @@ export const AppContextProvider = ({ children }) => {
           timeout: WAKE_UP_TIMEOUT_MS,
         },
       );
-      clearTimeout(detectTimer);
       setIsWakingServer(false);
       if (data.success) {
         setUser(data.user);
@@ -184,9 +177,8 @@ export const AppContextProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      clearTimeout(detectTimer);
       if (isWakeUpError(error)) {
-        const wakePromise = wakeUpServer({ showLoadingImmediately: true });
+        const wakePromise = wakeUpServer();
         if (wakeUpPromiseRef.current) {
           waking = true;
           wakePromise.finally(() => {
@@ -209,7 +201,6 @@ export const AppContextProvider = ({ children }) => {
         setUser(null);
       }
     } finally {
-      clearTimeout(detectTimer);
       if (fetchingTokenRef.current === activeToken) {
         fetchingTokenRef.current = null;
       }
@@ -291,11 +282,8 @@ export const AppContextProvider = ({ children }) => {
     }
   }, [user?._id]);
 
-  const wakeUpServer = useCallback(({ showLoadingImmediately = true, force = false } = {}) => {
+  const wakeUpServer = useCallback(({ force = false } = {}) => {
     if (wakeUpPromiseRef.current) {
-      if (showLoadingImmediately && isMountedRef.current) {
-        setIsWakingServer(true);
-      }
       return wakeUpPromiseRef.current;
     }
 
@@ -311,16 +299,7 @@ export const AppContextProvider = ({ children }) => {
     }
 
     setServerError(null);
-    let detectTimer = null;
-    if (showLoadingImmediately) {
-      setIsWakingServer(true);
-    } else {
-      detectTimer = setTimeout(() => {
-        if (isMountedRef.current) {
-          setIsWakingServer(true);
-        }
-      }, WAKE_UP_DETECT_DELAY_MS);
-    }
+    setIsWakingServer(true);
 
     const promise = (async () => {
       try {
@@ -328,7 +307,6 @@ export const AppContextProvider = ({ children }) => {
           if (!isMountedRef.current) return false;
 
           if (typeof navigator !== "undefined" && !navigator.onLine) {
-            clearTimeout(detectTimer);
             lastWakeUpFailureRef.current = Date.now();
             setServerError("No internet connection. Please check your network and try again.");
             setIsWakingServer(false);
@@ -337,14 +315,12 @@ export const AppContextProvider = ({ children }) => {
 
           try {
             await axios.get("/", { timeout: WAKE_UP_TIMEOUT_MS });
-            clearTimeout(detectTimer);
             if (!isMountedRef.current) return false;
             lastWakeUpFailureRef.current = 0;
             setServerError(null);
             setIsWakingServer(false);
             return true;
           } catch (error) {
-            clearTimeout(detectTimer);
             if (!isMountedRef.current) return false;
 
             if (!isWakeUpError(error) || (!isTimeoutError(error) && attempt === WAKE_UP_MAX_ATTEMPTS)) {
@@ -354,7 +330,6 @@ export const AppContextProvider = ({ children }) => {
               return false;
             }
 
-            setIsWakingServer(true);
             const delay =
               WAKE_UP_RETRY_DELAYS_MS[attempt - 1] ??
               WAKE_UP_RETRY_DELAYS_MS[WAKE_UP_RETRY_DELAYS_MS.length - 1];
@@ -366,7 +341,6 @@ export const AppContextProvider = ({ children }) => {
         }
         return false;
       } finally {
-        clearTimeout(detectTimer);
         wakeUpPromiseRef.current = null;
       }
     })();
@@ -376,9 +350,7 @@ export const AppContextProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (!localStorage.getItem("token")) {
-      wakeUpServer({ showLoadingImmediately: false });
-    }
+    wakeUpServer();
   }, [wakeUpServer]);
 
   useEffect(() => {

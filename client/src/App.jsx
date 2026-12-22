@@ -27,7 +27,7 @@ const App = () => {
         <Toaster />
         <Loading
           error={token ? serverError : null}
-          onRetry={() => wakeUpServer({ showLoadingImmediately: true, force: true })}
+          onRetry={() => wakeUpServer({ force: true })}
         />
       </>
     );

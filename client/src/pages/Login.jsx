@@ -94,7 +94,7 @@ const Login = () => {
       return;
     }
     if (isWakeUpError(error)) {
-      const awake = await wakeUpServer({ showLoadingImmediately: true, force: true });
+      const awake = await wakeUpServer({ force: true });
       if (awake && retryRequest) {
         const retryDelays = [3000, 6000];
         for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
