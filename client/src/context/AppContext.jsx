@@ -12,6 +12,9 @@ const WAKE_UP_TIMEOUT_MS = 45000;
 const WAKE_UP_DETECT_DELAY_MS = 2500;
 const WAKE_UP_COOLDOWN_MS = 15000;
 
+const isTimeoutError = (error) =>
+  error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT";
+
 const isWakeUpError = (error) => {
   if (!error) return false;
   if (typeof navigator !== "undefined" && !navigator.onLine) return false;
@@ -38,9 +41,6 @@ const getServerErrorMessage = (error) => {
   }
   if (status) {
     return error.response?.data?.message || `Server error (${status}). Please try again later.`;
-  }
-  if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
-    return "Connection to the server timed out. Please try again.";
   }
   return "Unable to reach the server. Please check your network connection.";
 };
@@ -194,6 +194,8 @@ export const AppContextProvider = ({ children }) => {
           });
           return;
         }
+        setIsWakingServer(false);
+        return;
       }
       setIsWakingServer(false);
       toast.error(
@@ -345,7 +347,7 @@ export const AppContextProvider = ({ children }) => {
             clearTimeout(detectTimer);
             if (!isMountedRef.current) return false;
 
-            if (!isWakeUpError(error) || attempt === WAKE_UP_MAX_ATTEMPTS) {
+            if (!isWakeUpError(error) || (!isTimeoutError(error) && attempt === WAKE_UP_MAX_ATTEMPTS)) {
               lastWakeUpFailureRef.current = Date.now();
               setServerError(getServerErrorMessage(error));
               setIsWakingServer(false);
@@ -357,6 +359,9 @@ export const AppContextProvider = ({ children }) => {
               WAKE_UP_RETRY_DELAYS_MS[attempt - 1] ??
               WAKE_UP_RETRY_DELAYS_MS[WAKE_UP_RETRY_DELAYS_MS.length - 1];
             await new Promise((resolve) => setTimeout(resolve, delay));
+            if (isTimeoutError(error) && attempt === WAKE_UP_MAX_ATTEMPTS) {
+              attempt -= 1;
+            }
           }
         }
         return false;

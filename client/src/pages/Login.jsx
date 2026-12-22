@@ -70,6 +70,8 @@ const Input = ({
   );
 };
 
+const MIN_AUTH_LOADING_MS = 600;
+
 const Login = () => {
   const [state, setState] = useState("login");
   const [name, setName] = useState("");
@@ -78,6 +80,13 @@ const Login = () => {
   const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, wakeUpServer, isWakeUpError } = useAppContext();
   const navigate = useNavigate();
 
+  const waitMinLoadingTime = async (startTime) => {
+    const remaining = MIN_AUTH_LOADING_MS - (Date.now() - startTime);
+    if (remaining > 0) {
+      await new Promise((resolve) => setTimeout(resolve, remaining));
+    }
+  };
+
   const handleAuthError = async (error, retryRequest) => {
     if (error.code === "auth/popup-closed-by-user") return;
     if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -85,15 +94,39 @@ const Login = () => {
       return;
     }
     if (isWakeUpError(error)) {
-      const awake = await wakeUpServer({ showLoadingImmediately: true });
+      const awake = await wakeUpServer({ showLoadingImmediately: true, force: true });
       if (awake && retryRequest) {
-        try {
-          await retryRequest();
-        } catch (retryError) {
-          toast.error(retryError.response?.data?.message || retryError.message);
+        const retryDelays = [3000, 6000];
+        for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+          try {
+            await retryRequest();
+            return;
+          } catch (retryError) {
+            if (typeof navigator !== "undefined" && !navigator.onLine) {
+              toast.error("No internet connection. Please check your network and try again.");
+              return;
+            }
+            if (retryError.response?.status === 429) {
+              toast.error("Too many requests. Please wait a moment and try again.");
+              return;
+            }
+            if (!isWakeUpError(retryError)) {
+              toast.error(retryError.response?.data?.message || retryError.message);
+              return;
+            }
+            if (attempt < retryDelays.length) {
+              await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+            } else if (
+              retryError?.code === "ECONNABORTED" ||
+              retryError?.code === "ETIMEDOUT"
+            ) {
+              return;
+            } else {
+              toast.error("Server is currently unavailable. Please try again later.");
+              return;
+            }
+          }
         }
-      } else if (!awake) {
-        toast.error("Unable to reach the server. Please check your connection and try again.");
       }
       return;
     }
@@ -120,16 +153,21 @@ const Login = () => {
       }
     };
 
+    let authStart = null;
     try {
       setIsAuthenticating(true);
       const result = await signInWithPopup(auth, provider);
       const { user } = result;
       const { displayName: name, email, uid: googleId } = user;
       payload = { name, email, googleId };
+      authStart = Date.now();
       await submitGoogle();
     } catch (error) {
       await handleAuthError(error, payload ? submitGoogle : null);
     } finally {
+      if (authStart !== null) {
+        await waitMinLoadingTime(authStart);
+      }
       setIsAuthenticating(false);
     }
   };
@@ -151,12 +189,14 @@ const Login = () => {
       }
     };
 
+    const authStart = Date.now();
     try {
       setIsAuthenticating(true);
       await submitForm();
     } catch (error) {
       await handleAuthError(error, submitForm);
     } finally {
+      await waitMinLoadingTime(authStart);
       setIsAuthenticating(false);
     }
   };

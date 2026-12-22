@@ -20,14 +20,16 @@ const App = () => {
   if (
     pathname === '/loading' ||
     isAuthenticating ||
-    isWakingServer ||
-    serverError
+    (token && (isWakingServer || serverError))
   ) {
     return (
-      <Loading
-        error={serverError}
-        onRetry={() => wakeUpServer({ showLoadingImmediately: true, force: true })}
-      />
+      <>
+        <Toaster />
+        <Loading
+          error={token ? serverError : null}
+          onRetry={() => wakeUpServer({ showLoadingImmediately: true, force: true })}
+        />
+      </>
     );
   }
   if (token && loadingUser) {
