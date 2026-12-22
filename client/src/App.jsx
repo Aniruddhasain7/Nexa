@@ -1,6 +1,6 @@
 import React from "react";
 import Sidebar from "./components/Sidebar";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import ChatBox from "./components/ChatBox";
 import MediaLibrary from "./pages/MediaLibrary";
 import { useState } from "react";
@@ -16,15 +16,6 @@ const App = () => {
   const { user, token, loadingUser, isAuthenticating } = useAppContext();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { pathname } = useLocation();
-  if (pathname === '/loading') {
-    return (
-      <>
-        <Toaster />
-        <Loading />
-      </>
-    );
-  }
   if (token && loadingUser) {
     return <div className="bg-linear-to-b from-[#242124] to-[#000000] min-h-dvh w-full" />;
   }

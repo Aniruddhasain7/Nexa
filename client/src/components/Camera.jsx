@@ -107,13 +107,13 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
     };
   }, [isOpen, capturedPhoto, startCamera, stopStream]);
 
-  useEffect(() => {
-    setIsMirrored(facingMode === "user");
-  }, [facingMode]);
-
   const toggleFacingMode = () => {
     setSelectedDeviceId("");
-    setFacingMode((prev) => (prev === "user" ? "environment" : "user"));
+    setFacingMode((prev) => {
+      const next = prev === "user" ? "environment" : "user";
+      setIsMirrored(next === "user");
+      return next;
+    });
   };
 
   const handleCaptureInstant = () => {

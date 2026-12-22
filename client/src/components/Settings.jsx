@@ -302,7 +302,7 @@ const Settings = () => {
                     User ID
                   </span>
                   <span className="font-mono text-[11px] text-gray-800 dark:text-gray-300 truncate">
-                    {user?._id || user?.id || "N/A"}
+                    {user?._id || "N/A"}
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 pt-1.5 text-xs">

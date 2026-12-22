@@ -11,7 +11,7 @@ export const protect = async (req, res, next) => {
                 message: "No token provided"
             });
         }
-        const token = authHeader.split(" ")[1];
+        const token = authHeader.slice(7).trim();
         if (!token) {
             return res.status(401).json({
                 success: false,
@@ -20,9 +20,7 @@ export const protect = async (req, res, next) => {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-        const userId = decoded.id || decoded._id;
-        const user = await User.findById(userId).select("-password");
+        const user = await User.findById(decoded.id).select("-password");
 
         if (!user) {
             return res.status(401).json({

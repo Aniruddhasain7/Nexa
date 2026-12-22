@@ -6,7 +6,7 @@ import { extractText, getDocumentProxy } from "unpdf";
 
 const getMedType = (mime) => {
   if (mime.startsWith("image/")) return "image";
-  if (mime === "application/pdf" || mime.endsWith("/pdf")) return "pdf";
+  if (mime === "application/pdf") return "pdf";
   return "file";
 };
 
@@ -110,16 +110,6 @@ export const imageMessageController = async (req, res) => {
       return res.json({ success: false, message: "Chat not found" });
     }
 
-    chat.messages.push({
-      role: "user",
-      content: prompt,
-      timestamp: Date.now(),
-      isImage: false,
-    });
-    if (chat.name === "New Chat") {
-      chat.name = prompt.slice(0, 30);
-    }
-
     const encodedPrompt = encodeURIComponent(prompt);
     const endpoint = (process.env.IMAGEKIT_URL_ENDPOINT || "").replace(/\/$/, "");
     if (!endpoint) {
@@ -146,6 +136,16 @@ export const imageMessageController = async (req, res) => {
       fileName: `${Date.now()}.png`,
       folder: "nexa",
     });
+
+    chat.messages.push({
+      role: "user",
+      content: prompt,
+      timestamp: Date.now(),
+      isImage: false,
+    });
+    if (chat.name === "New Chat") {
+      chat.name = prompt.slice(0, 30);
+    }
 
     const reply = {
       role: "assistant",
@@ -236,19 +236,12 @@ export const uploadMediaController = async (req, res) => {
           content: `${userContent}\n\n${pdfContext}`,
         },
       ];
-    } else if (medType === "file" && file.mimetype === "text/plain") {
+    } else {
       const textContent = file.buffer.toString("utf-8");
       aiMessages = [
         {
           role: "user",
           content: `${userContent}\n\nFile contents:\n${textContent.slice(0, 10000)}`,
-        },
-      ];
-    } else {
-      aiMessages = [
-        {
-          role: "user",
-          content: `${userContent}\n\nThe user has also attached a ${medType} file: ${mediaUrl}`,
         },
       ];
     }

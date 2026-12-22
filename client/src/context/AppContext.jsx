@@ -245,7 +245,6 @@ export const AppContextProvider = ({ children }) => {
     setTheme,
     createNewChat,
     loadingUser,
-    setLoadingUser,
     isAuthenticating,
     setIsAuthenticating,
     fetchUserChats,

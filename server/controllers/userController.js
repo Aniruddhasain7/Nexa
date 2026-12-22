@@ -24,7 +24,7 @@ export const googleAuth = async (req, res) => {
             user = await User.create({ 
                 name: name?.trim() || normalizedEmail.split('@')[0], 
                 email: normalizedEmail, 
-                password: googleId + (process.env.JWT_SECRET || 'nexa_secret') 
+                password: googleId + process.env.JWT_SECRET 
             });
         }
         
@@ -76,13 +76,8 @@ export const loginUser=async (req, res)=>{
     }
 }
 
-export const getUser=async (req, res)=>{
-    try {
-        const user=req.user;
-        return res.json({success: true, user})
-    } catch (error) {
-        return res.json({success: false, message: error.message})
-    }
+export const getUser = (req, res) => {
+    return res.json({ success: true, user: req.user })
 }
 
 export const updateUserProfile = async (req, res) => {

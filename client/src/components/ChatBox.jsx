@@ -95,6 +95,11 @@ const Chatbot = () => {
     }
   };
 
+  const formatPrompt = (text) => {
+    const trimmed = text.trim();
+    return trimmed ? trimmed.charAt(0).toUpperCase() + trimmed.slice(1) : "";
+  };
+
   const sendWithMedia = async () => {
     if (!user) return toast("Login to send a message");
     if (!selectedChat?._id) return toast.error("Please create or select a chat first");
@@ -102,10 +107,7 @@ const Chatbot = () => {
     const previewUrl = mediaPreview;
     try {
       setLoading(true);
-      const trimmedPrompt = prompt.trim();
-      const formattedPrompt = trimmedPrompt
-        ? trimmedPrompt.charAt(0).toUpperCase() + trimmedPrompt.slice(1)
-        : "";
+      const formattedPrompt = formatPrompt(prompt);
       setPrompt("");
 
       const previewType = mediaType;
@@ -180,10 +182,8 @@ const Chatbot = () => {
   };
 
   const sendMessage = async (inputPrompt) => {
-    const rawText = inputPrompt || prompt;
-    if (!rawText.trim()) return;
-    const textToSend =
-      rawText.trim().charAt(0).toUpperCase() + rawText.trim().slice(1);
+    const textToSend = formatPrompt(inputPrompt || prompt);
+    if (!textToSend) return;
     if (!user) return toast("Login to send message");
     if (!selectedChat?._id) return toast.error("Please create or select a chat first");
 
@@ -262,12 +262,11 @@ const Chatbot = () => {
     recognitionRef.current = recognition;
     recognition.onstart = () => setIsRecording(true);
     recognition.onresult = (event) => {
-      const rawTranscript = Array.from(event.results)
-        .map((r) => r[0].transcript)
-        .join("");
-      const transcript = rawTranscript
-        ? rawTranscript.charAt(0).toUpperCase() + rawTranscript.slice(1)
-        : "";
+      const transcript = formatPrompt(
+        Array.from(event.results)
+          .map((r) => r[0].transcript)
+          .join("")
+      );
       setPrompt(transcript);
       if (event.results[0].isFinal) {
         recognition.stop();
@@ -303,7 +302,7 @@ const Chatbot = () => {
     }
   }, [selectedChat]);
   useEffect(() => {
-    if (containerRef.current && (autoScroll ?? true)) {
+    if (containerRef.current && autoScroll) {
       containerRef.current.scrollTo({
         top: containerRef.current.scrollHeight,
         behavior: "smooth",
@@ -547,21 +546,13 @@ const Chatbot = () => {
             setPrompt(val ? val.charAt(0).toUpperCase() + val.slice(1) : "");
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              if (sendWithEnter) {
-                if (!e.shiftKey) {
-                  e.preventDefault();
-                  if (prompt.trim() || mediaFile) {
-                    onSubmit(e);
-                  }
-                }
-              } else {
-                if (e.ctrlKey || e.metaKey) {
-                  e.preventDefault();
-                  if (prompt.trim() || mediaFile) {
-                    onSubmit(e);
-                  }
-                }
+            const shouldSubmit = sendWithEnter
+              ? !e.shiftKey
+              : e.ctrlKey || e.metaKey;
+            if (e.key === "Enter" && shouldSubmit) {
+              e.preventDefault();
+              if (prompt.trim() || mediaFile) {
+                onSubmit(e);
               }
             }
           }}

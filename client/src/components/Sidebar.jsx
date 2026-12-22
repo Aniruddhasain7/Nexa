@@ -11,7 +11,6 @@ import {
   FiSettings,
   FiX,
 } from "react-icons/fi";
-import { FaUser } from "react-icons/fa";
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
   const {
@@ -171,33 +170,23 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
       <div
         onClick={() => {
-          if (user) {
-            setActiveSettingsTab("account");
-            setIsSettingsOpen(true);
-            setIsMenuOpen(false);
-          }
+          setActiveSettingsTab("account");
+          setIsSettingsOpen(true);
+          setIsMenuOpen(false);
         }}
         className="flex items-center gap-3 p-2.5 mt-2 border border-gray-300 dark:border-white/15 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 transition-all group"
         title="Open Profile Settings"
       >
-        {user ? (
-          <div className="w-8 h-8 min-w-8 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-xs font-bold shadow-xs">
-            {user.name?.charAt(0)?.toUpperCase()}
-          </div>
-        ) : (
-          <div className="w-8 h-8 min-w-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
-            <FaUser size={13} />
-          </div>
-        )}
+        <div className="w-8 h-8 min-w-8 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white text-xs font-bold shadow-xs">
+          {user.name?.charAt(0)?.toUpperCase()}
+        </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold dark:text-gray-100 truncate">
-            {user ? user.name : "Login your account"}
+            {user.name}
           </p>
-          {user && (
-            <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-              {user.email}
-            </p>
-          )}
+          <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+            {user.email}
+          </p>
         </div>
       </div>
 

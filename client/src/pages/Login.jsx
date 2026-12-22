@@ -5,7 +5,6 @@ import { FaEnvelope, FaLock, FaUser } from "react-icons/fa";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../config/firebase";
-import { useNavigate } from "react-router-dom";
 
 const Input = ({
   value,
@@ -74,8 +73,7 @@ const Login = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating } = useAppContext();
-  const navigate = useNavigate();
+  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, navigate } = useAppContext();
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -90,48 +88,53 @@ const Login = () => {
     return !err.response || status === 502 || status === 503 || status === 504;
   };
 
-  const handleGoogleAuth = async () => {
-    if (isAuthenticating) return;
+  const authenticateWithRetry = async (url, payload, successMessage, onFailure) => {
     const maxRetries = 6;
     const retryDelayMs = 2500;
+
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      if (!isMountedRef.current) return;
+      try {
+        const { data } = await axios.post(url, payload, { timeout: 15000 });
+        if (data.success) {
+          localStorage.setItem("token", data.token);
+          setToken(data.token);
+          await fetchUser(data.token);
+          toast.success(successMessage);
+          navigate("/");
+        } else {
+          onFailure?.();
+          toast.error(data.message);
+        }
+        return;
+      } catch (err) {
+        if (!isMountedRef.current) return;
+        if (isServerWakingUpError(err) && attempt < maxRetries) {
+          await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+          continue;
+        }
+        toast.error(
+          err.response?.status === 429
+            ? "Too many requests. Please wait a moment and try again."
+            : err.response?.data?.message || "Unable to sign in. Please try again."
+        );
+        return;
+      }
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    if (isAuthenticating) return;
 
     try {
       setIsAuthenticating(true);
       const result = await signInWithPopup(auth, provider);
-      const { user } = result;
-      const { displayName: name, email, uid: googleId } = user;
-      const payload = { name, email, googleId };
-
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        if (!isMountedRef.current) return;
-        try {
-          const { data } = await axios.post("/api/user/google", payload, {
-            timeout: 15000,
-          });
-          if (data.success) {
-            localStorage.setItem("token", data.token);
-            setToken(data.token);
-            await fetchUser(data.token);
-            toast.success("Logged in with Google successfully!");
-            navigate("/");
-          } else {
-            toast.error(data.message);
-          }
-          return;
-        } catch (err) {
-          if (!isMountedRef.current) return;
-          if (isServerWakingUpError(err) && attempt < maxRetries) {
-            await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-            continue;
-          }
-          toast.error(
-            err.response?.status === 429
-              ? "Too many requests. Please wait a moment and try again."
-              : err.response?.data?.message || "Unable to sign in. Please try again."
-          );
-          return;
-        }
-      }
+      const { displayName: name, email, uid: googleId } = result.user;
+      await authenticateWithRetry(
+        "/api/user/google",
+        { name, email, googleId },
+        "Logged in with Google successfully!"
+      );
     } catch (error) {
       if (error.code === "auth/popup-closed-by-user") return;
       toast.error(error.message);
@@ -146,46 +149,16 @@ const Login = () => {
     e.preventDefault();
     if (isAuthenticating) return;
     const url = state === "login" ? "/api/user/login" : "/api/user/register";
-    const maxRetries = 6;
-    const retryDelayMs = 2500;
+    const successMessage =
+      state === "login" ? "Logged in successfully!" : "Account created successfully!";
 
     try {
       setIsAuthenticating(true);
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        if (!isMountedRef.current) return;
-        try {
-          const { data } = await axios.post(
-            url,
-            { name, email, password },
-            { timeout: 15000 }
-          );
-          if (data.success) {
-            localStorage.setItem("token", data.token);
-            setToken(data.token);
-            await fetchUser(data.token);
-            toast.success(state === "login" ? "Logged in successfully!" : "Account created successfully!");
-            navigate("/");
-          } else {
-            setName("");
-            setEmail("");
-            setPassword("");
-            toast.error(data.message);
-          }
-          return;
-        } catch (err) {
-          if (!isMountedRef.current) return;
-          if (isServerWakingUpError(err) && attempt < maxRetries) {
-            await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-            continue;
-          }
-          toast.error(
-            err.response?.status === 429
-              ? "Too many requests. Please wait a moment and try again."
-              : err.response?.data?.message || "Unable to sign in. Please try again."
-          );
-          return;
-        }
-      }
+      await authenticateWithRetry(url, { name, email, password }, successMessage, () => {
+        setName("");
+        setEmail("");
+        setPassword("");
+      });
     } finally {
       if (isMountedRef.current) {
         setIsAuthenticating(false);
