@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useAppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
 import { FaEnvelope, FaLock, FaUser } from "react-icons/fa";
@@ -74,52 +74,27 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, navigate } = useAppContext();
-  const isMountedRef = useRef(true);
 
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  const isServerWakingUpError = (err) => {
-    const status = err.response?.status;
-    return !err.response || status === 502 || status === 503 || status === 504;
-  };
-
-  const authenticateWithRetry = async (url, payload, successMessage, onFailure) => {
-    const maxRetries = 6;
-    const retryDelayMs = 2500;
-
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-      if (!isMountedRef.current) return;
-      try {
-        const { data } = await axios.post(url, payload, { timeout: 15000 });
-        if (data.success) {
-          localStorage.setItem("token", data.token);
-          setToken(data.token);
-          await fetchUser(data.token);
-          toast.success(successMessage);
-          navigate("/");
-        } else {
-          onFailure?.();
-          toast.error(data.message);
-        }
-        return;
-      } catch (err) {
-        if (!isMountedRef.current) return;
-        if (isServerWakingUpError(err) && attempt < maxRetries) {
-          await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-          continue;
-        }
-        toast.error(
-          err.response?.status === 429
-            ? "Too many requests. Please wait a moment and try again."
-            : err.response?.data?.message || "Unable to sign in. Please try again."
-        );
-        return;
+  const authenticate = async (url, payload, successMessage, onFailure) => {
+    try {
+      const { data } = await axios.post(url, payload);
+      if (data.success) {
+        localStorage.setItem("token", data.token);
+        setToken(data.token);
+        await fetchUser(data.token);
+        toast.success(successMessage);
+        navigate("/");
+      } else {
+        onFailure?.();
+        toast.error(data.message);
       }
+    } catch (err) {
+      toast.error(
+        err.response?.status === 429
+          ? "Too many requests. Please wait a moment and try again."
+          : err.response?.data?.message ||
+            "Unable to connect to Nexa server. Please try again in a few seconds."
+      );
     }
   };
 
@@ -130,7 +105,7 @@ const Login = () => {
       setIsAuthenticating(true);
       const result = await signInWithPopup(auth, provider);
       const { displayName: name, email, uid: googleId } = result.user;
-      await authenticateWithRetry(
+      await authenticate(
         "/api/user/google",
         { name, email, googleId },
         "Logged in with Google successfully!"
@@ -139,9 +114,7 @@ const Login = () => {
       if (error.code === "auth/popup-closed-by-user") return;
       toast.error(error.message);
     } finally {
-      if (isMountedRef.current) {
-        setIsAuthenticating(false);
-      }
+      setIsAuthenticating(false);
     }
   };
 
@@ -154,15 +127,13 @@ const Login = () => {
 
     try {
       setIsAuthenticating(true);
-      await authenticateWithRetry(url, { name, email, password }, successMessage, () => {
+      await authenticate(url, { name, email, password }, successMessage, () => {
         setName("");
         setEmail("");
         setPassword("");
       });
     } finally {
-      if (isMountedRef.current) {
-        setIsAuthenticating(false);
-      }
+      setIsAuthenticating(false);
     }
   };
 
