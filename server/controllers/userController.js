@@ -3,6 +3,12 @@ import jwt from 'jsonwebtoken'
 import bcrypt from "bcryptjs";
 import Chat from "../models/Chat.js";
 
+const sanitizeUser = (user) => ({
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+})
+
 const generateToken=(id)=>{
     if (!process.env.JWT_SECRET) {
         throw new Error('JWT_SECRET environment variable is not configured.')
@@ -29,7 +35,7 @@ export const googleAuth = async (req, res) => {
         }
         
         const token = generateToken(user._id);
-        res.json({ success: true, token });
+        res.json({ success: true, token, user: sanitizeUser(user) });
     } catch (error) {
         return res.json({ success: false, message: error.message });
     }
@@ -49,7 +55,7 @@ export const registerUser=async (req, res)=>{
         }
         const user=await User.create({name: name.trim(), email: normalizedEmail, password})
         const token=generateToken(user._id)
-        res.json({success: true, token})
+        res.json({success: true, token, user: sanitizeUser(user)})
     } catch (error) {
         return res.json({success: false, message: error.message})
     }
@@ -67,7 +73,7 @@ export const loginUser=async (req, res)=>{
             const isMatch=await bcrypt.compare(password, user.password)
             if(isMatch){
                 const token=generateToken(user._id)
-                return res.json({success: true, token})
+                return res.json({success: true, token, user: sanitizeUser(user)})
             }
         }
         return res.json({success: false, message: "Invalid email or password"})

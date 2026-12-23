@@ -125,15 +125,12 @@ export const AppContextProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      toast.error(
-        error.response?.status === 429
-          ? "Too many requests. Please wait a moment and try again."
-          : error.response?.data?.message || error.message
-      );
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
         setToken(null);
         setUser(null);
+      } else if (error.response?.data?.message) {
+        toast.error(error.response.data.message);
       }
     } finally {
       if (fetchingTokenRef.current === activeToken) {

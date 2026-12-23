@@ -73,27 +73,32 @@ const Login = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { axios, setToken, fetchUser, isAuthenticating, setIsAuthenticating, navigate } = useAppContext();
+  const { axios, setToken, setUser, fetchUser, isAuthenticating, setIsAuthenticating, navigate } = useAppContext();
 
   const authenticate = async (url, payload, successMessage, onFailure) => {
     try {
-      const { data } = await axios.post(url, payload);
+      const { data } = await axios.post(url, payload, { timeout: 0 });
       if (data.success) {
         localStorage.setItem("token", data.token);
-        setToken(data.token);
-        await fetchUser(data.token);
+        if (data.user) {
+          setUser(data.user);
+          setToken(data.token);
+        } else {
+          setToken(data.token);
+          await fetchUser(data.token);
+        }
         toast.success(successMessage);
-        navigate("/");
+        navigate("/", { replace: true });
       } else {
         onFailure?.();
-        toast.error(data.message);
+        toast.error(data.message || "Authentication failed. Please try again.");
       }
     } catch (err) {
       toast.error(
-        err.response?.status === 429
-          ? "Too many requests. Please wait a moment and try again."
-          : err.response?.data?.message ||
-            "Unable to connect to Nexa server. Please try again in a few seconds."
+        err.response?.data?.message ||
+          (!err.response
+            ? "Unable to connect to Nexa server. Please try again in a few seconds."
+            : "Failed to authenticate. Please try again.")
       );
     }
   };
