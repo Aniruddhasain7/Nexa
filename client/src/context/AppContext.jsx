@@ -5,7 +5,6 @@ import toast from "react-hot-toast";
 
 const serverUrl = (import.meta.env.VITE_SERVER_URL || "").replace(/\/+$/, "");
 axios.defaults.baseURL = serverUrl;
-axios.defaults.timeout = 90000;
 
 const AppContext = createContext();
 
@@ -211,12 +210,6 @@ export const AppContextProvider = ({ children }) => {
       setSelectedChat(null);
     }
   }, [user?._id]);
-
-  useEffect(() => {
-    // Wake up Render backend in the background as soon as the app loads
-    if (!serverUrl) return;
-    fetch(`${serverUrl}/`, { mode: "cors" }).catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (token) {

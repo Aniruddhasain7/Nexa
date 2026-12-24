@@ -77,7 +77,7 @@ const Login = () => {
 
   const authenticate = async (url, payload, successMessage, onFailure) => {
     try {
-      const { data } = await axios.post(url, payload, { timeout: 0 });
+      const { data } = await axios.post(url, payload);
       if (data.success) {
         localStorage.setItem("token", data.token);
         if (data.user) {
@@ -89,17 +89,18 @@ const Login = () => {
         }
         toast.success(successMessage);
         navigate("/", { replace: true });
+      } else if (data.message) {
+        onFailure?.();
+        toast.error(data.message);
       } else {
         onFailure?.();
-        toast.error(data.message || "Authentication failed. Please try again.");
       }
     } catch (err) {
-      toast.error(
-        err.response?.data?.message ||
-          (!err.response
-            ? "Unable to connect to Nexa server. Please try again in a few seconds."
-            : "Failed to authenticate. Please try again.")
-      );
+      if (err.response?.data?.message) {
+        toast.error(err.response.data.message);
+      } else if (!navigator.onLine) {
+        toast.error("No internet connection. Please check your network and try again.");
+      }
     }
   };
 
@@ -116,7 +117,12 @@ const Login = () => {
         "Logged in with Google successfully!"
       );
     } catch (error) {
-      if (error.code === "auth/popup-closed-by-user") return;
+      if (
+        error.code === "auth/popup-closed-by-user" ||
+        error.code === "auth/cancelled-popup-request"
+      ) {
+        return;
+      }
       toast.error(error.message);
     } finally {
       setIsAuthenticating(false);
