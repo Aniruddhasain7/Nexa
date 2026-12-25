@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAppContext } from "../context/AppContext";
 import logo_full from "../assets/logo_full.png";
 import logo_full_dark from "../assets/logo_full_dark.png";
@@ -119,8 +119,8 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
             >
               <div className="min-w-0 flex-1 mr-2">
                 <p className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
-                  {chat.messages.length > 0
-                    ? chat.messages[0].content.slice(0, 32)
+                  {chat.messages?.length > 0
+                    ? chat.messages[0]?.content?.slice(0, 32)
                     : chat.name}
                 </p>
                 <p className="text-[10px] text-gray-500 dark:text-[#B1A6C0] mt-0.5">

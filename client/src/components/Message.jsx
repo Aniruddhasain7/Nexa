@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useAppContext } from "../context/AppContext";
 import moment from "moment";
 import Markdown from "react-markdown";

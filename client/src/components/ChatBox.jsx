@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "../context/AppContext";
 import logo_full from "../assets/logo_full.png";
 import logo_full_dark from "../assets/logo_full_dark.png";
@@ -238,6 +238,7 @@ const Chatbot = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     if (mediaFile) {
       await sendWithMedia();
     } else {
@@ -268,7 +269,7 @@ const Chatbot = () => {
           .join("")
       );
       setPrompt(transcript);
-      if (event.results[0].isFinal) {
+      if (event.results[event.results.length - 1]?.isFinal) {
         recognition.stop();
         sendMessage(transcript);
       }

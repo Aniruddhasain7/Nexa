@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
 import { FaEnvelope, FaLock, FaUser } from "react-icons/fa";
@@ -10,12 +10,8 @@ const Input = ({
   value,
   onChange,
   placeholder,
-  label,
   icon: Icon,
   type,
-  className = "",
-  labelClassName = "",
-  inputClassName = "",
   required = false,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -25,17 +21,9 @@ const Input = ({
   };
 
   return (
-    <div className={`w-full ${className}`}>
-      {label && (
-        <label
-          className={`text-[13px] text-gray-400 block mb-1 ${labelClassName}`}
-        >
-          {label}
-        </label>
-      )}
-
+    <div className="w-full">
       <div
-        className={`input-box flex items-center gap-2 border border-white/10 bg-white/5 rounded-full px-4 py-2 focus-within:ring-2 focus-within:ring-[#00E5FF] transition-all ${inputClassName}`}
+        className="input-box flex items-center gap-2 border border-white/10 bg-white/5 rounded-full px-4 py-2 focus-within:ring-2 focus-within:ring-[#00E5FF] transition-all"
       >
         {Icon && <Icon className="text-gray-500" size={14} />}
         <input
@@ -100,6 +88,8 @@ const Login = () => {
         toast.error(err.response.data.message);
       } else if (!navigator.onLine) {
         toast.error("No internet connection. Please check your network and try again.");
+      } else {
+        toast.error(err.message || "Authentication failed. Please try again.");
       }
     }
   };

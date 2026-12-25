@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import {
   FaTimes,
   FaRedo,
@@ -170,6 +170,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
           setCountdown(count);
         } else {
           clearInterval(countdownTimerRef.current);
+          countdownTimerRef.current = null;
           setIsCountingDown(false);
           handleCaptureInstant();
         }

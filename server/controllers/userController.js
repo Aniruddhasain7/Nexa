@@ -27,6 +27,9 @@ export const googleAuth = async (req, res) => {
         }
         let user = await User.findOne({ email: normalizedEmail });
         if (!user) {
+            if (!process.env.JWT_SECRET) {
+                throw new Error('JWT_SECRET environment variable is not configured.')
+            }
             user = await User.create({ 
                 name: name?.trim() || normalizedEmail.split('@')[0], 
                 email: normalizedEmail, 

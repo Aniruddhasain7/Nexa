@@ -1,9 +1,8 @@
-import React from "react";
+import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import { Route, Routes } from "react-router-dom";
 import ChatBox from "./components/ChatBox";
 import MediaLibrary from "./pages/MediaLibrary";
-import { useState } from "react";
 import { FiMenu } from "react-icons/fi";
 import './assets/prism.css'
 import Loading from "./pages/Loading";

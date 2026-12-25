@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useAppContext } from "../context/AppContext";
 import logo from "../assets/logo.png";
 import {
@@ -127,7 +127,13 @@ const Settings = () => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-md transition-all duration-300">
+    <div
+      onClick={() => {
+        setIsSettingsOpen(false);
+        setNameDraft(null);
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-md transition-all duration-300"
+    >
       <div
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col md:flex-row rounded-2xl bg-white dark:bg-[#18161b] text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
