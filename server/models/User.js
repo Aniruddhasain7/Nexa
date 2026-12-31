@@ -7,7 +7,6 @@ const userSchema = new mongoose.Schema({
     password: { type: String, required: true },
 })
 
-
 userSchema.pre('save', async function () {
     if (!this.isModified('password')) return;
 

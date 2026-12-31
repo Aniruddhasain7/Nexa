@@ -1,6 +1,5 @@
 import Chat from "../models/Chat.js"
 
-
 export const createChat = async (req, res) => {
     try {
         const userId = req.user._id
@@ -17,7 +16,6 @@ export const createChat = async (req, res) => {
     }
 }
 
-
 export const getChats = async (req, res) => {
     try {
         const userId = req.user._id
@@ -27,7 +25,6 @@ export const getChats = async (req, res) => {
         res.json({ success: false, message: error.message })
     }
 }
-
 
 export const deleteChat = async (req, res) => {
     try {

@@ -16,7 +16,6 @@ const Input = ({
   placeholder,
   icon: Icon,
   type,
-  autoComplete,
   hint,
   required = false,
   disabled = false,
@@ -47,7 +46,6 @@ const Input = ({
             type === "password" ? (showPassword ? "text" : "password") : type
           }
           placeholder={placeholder}
-          autoComplete={autoComplete}
           className="w-full bg-transparent outline-none text-base sm:text-sm text-white placeholder-gray-500 disabled:opacity-60"
           value={value}
           onChange={onChange}
@@ -221,7 +219,6 @@ const Login = () => {
         </p>
       </div>
 
-      {/* Clear mode switcher tabs */}
       <div
         role="tablist"
         aria-label="Authentication mode"
@@ -257,7 +254,6 @@ const Login = () => {
         </button>
       </div>
 
-      {/* Email/password form first */}
       {errorMessage && (
         <div
           role="alert"
@@ -291,7 +287,6 @@ const Login = () => {
             value={name}
             placeholder="e.g. Alex Johnson"
             type="text"
-            autoComplete="name"
             icon={FaUser}
             disabled={isAuthenticating}
             required
@@ -308,7 +303,6 @@ const Login = () => {
           value={email}
           placeholder="you@example.com"
           type="email"
-          autoComplete="email"
           icon={FaEnvelope}
           disabled={isAuthenticating}
           required
@@ -325,7 +319,6 @@ const Login = () => {
           value={password}
           placeholder={isLogin ? "Enter your password" : "Create a password"}
           type="password"
-          autoComplete={isLogin ? "current-password" : "new-password"}
           icon={FaLock}
           disabled={isAuthenticating}
           required
@@ -355,7 +348,6 @@ const Login = () => {
         <div className="flex-1 h-px bg-white/10"></div>
       </div>
 
-      {/* Secondary Google auth option */}
       <button
         type="button"
         disabled={isAuthenticating}

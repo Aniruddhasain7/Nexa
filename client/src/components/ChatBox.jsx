@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { LuPaperclip } from "react-icons/lu";
 import { IoSend } from "react-icons/io5";
+import logo from "../assets/logo.png";
 
 const CHATBOX_PLACEHOLDERS = [
   "Ask me anything",
@@ -338,7 +339,12 @@ const Chatbot = () => {
     <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-3 pt-14 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-10 md:pt-10 xl:mx-20 2xl:pr-10">
       <div ref={containerRef} className="flex-1 min-h-0 mb-3 md:mb-5 overflow-y-auto overflow-x-hidden">
         {messages.length === 0 && (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-primary px-2">
+          <div className="h-full flex flex-col items-center justify-center gap-2 px-2">
+            <img
+              src={logo}
+              alt="Nexa Logo"
+              className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mb-1 sm:mb-2 select-none"
+            />
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold text-center text-gray-900 dark:text-white leading-tight">
               Hi {user?.name?.split(" ")[0] || "there"}
             </h1>
@@ -424,7 +430,6 @@ const Chatbot = () => {
         <input
           ref={fileInputRef}
           type="file"
-          id="media-upload-input"
           className="hidden"
           accept="image/*,.txt,.pdf,application/pdf"
           onChange={handleFileSelect}
