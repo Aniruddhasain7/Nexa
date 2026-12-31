@@ -62,14 +62,14 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         />
       )}
       <div
-        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 p-5 bg-white/95 dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-linear-to-b from-[#242124]/30 to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
+        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 p-5 bg-white/95 dark:bg-black md:bg-transparent md:dark:bg-black border-r border-gray-200 dark:border-white/10 transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
           !isMenuOpen && "max-md:-translate-x-full"
         }`}
       >
         <img
           src={theme === "dark" ? logo_full : logo_full_dark}
           alt="Nexa Logo"
-          className="w-full max-w-44 md:max-w-48"
+          className="w-full max-w-32 md:max-w-36"
         />
         <button
           onClick={() => {

@@ -103,7 +103,7 @@ export const updateUserProfile = async (req, res) => {
         const user = await User.findByIdAndUpdate(
             req.user._id,
             { name: trimmedName },
-            { new: true }
+            { returnDocument: 'after' }
         ).select("-password");
 
         await Chat.updateMany({ userId: req.user._id.toString() }, { userName: trimmedName });

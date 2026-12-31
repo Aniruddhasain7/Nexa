@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "../context/AppContext";
-import logo_full from "../assets/logo_full.png";
-import logo_full_dark from "../assets/logo_full_dark.png";
 import Message from "./Message";
 import Camera from "./Camera";
 import toast from "react-hot-toast";
@@ -341,12 +339,10 @@ const Chatbot = () => {
       <div ref={containerRef} className="flex-1 min-h-0 mb-3 md:mb-5 overflow-y-auto overflow-x-hidden">
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center gap-2 text-primary px-2">
-            <img
-              src={theme === "dark" ? logo_full : logo_full_dark}
-              alt=""
-              className="w-full max-w-44 sm:max-w-68"
-            />
-            <p className="mt-4 sm:mt-5 text-xl sm:text-4xl lg:text-5xl text-center text-gray-400 dark:text-white leading-snug">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold text-center text-gray-900 dark:text-white leading-tight">
+              Hi {user?.name?.split(" ")[0] || "there"}
+            </h1>
+            <p className="mt-2 sm:mt-3 text-lg sm:text-3xl lg:text-4xl text-center text-gray-500 dark:text-gray-300 leading-snug">
               {chatBoxPlaceholder}
             </p>
           </div>
@@ -423,7 +419,7 @@ const Chatbot = () => {
       <form
         onSubmit={onSubmit}
         className="bg-primary/20 dark:bg-[#18181b]/90 dark:backdrop-blur-md border border-primary/30
-        dark:border-white/10 shadow-xs dark:shadow-2xl dark:shadow-black/50 rounded-3xl w-full max-w-187.5 p-1.5 sm:p-2.5 pl-2.5 sm:pl-4.5 pr-2 sm:pr-3 mx-auto flex gap-1.5 sm:gap-3 items-end focus-within:border-primary/50 focus-within:dark:border-white/20 transition-all"
+        dark:border-white/10 shadow-xs dark:shadow-2xl dark:shadow-black/50 rounded-[28px] w-full max-w-187.5 p-1.5 sm:p-2.5 pl-2.5 sm:pl-4.5 pr-2 sm:pr-3 mx-auto flex gap-1.5 sm:gap-3 items-end transition-all"
       >
         <input
           ref={fileInputRef}
@@ -557,17 +553,17 @@ const Chatbot = () => {
               }
             }
           }}
-          placeholder={mediaFile ? "Add a message" : "Ask anything..."}
+          placeholder={mediaFile ? "Add a message" : "Ask Nexa anything"}
           className="flex-1 min-w-0 w-full text-base sm:text-sm outline-none bg-transparent text-gray-800 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 resize-none max-h-36 sm:max-h-40 py-1.5 leading-relaxed overflow-y-auto"
           required={!mediaFile}
         />
 
         {!mediaFile && (
-          <div className="relative mb-0.5">
+          <div className="relative mb-0.5 shrink-0">
             <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className={`text-sm pl-2 pr-1.5 py-1.5 outline-none bg-transparent cursor-pointer transition-colors flex items-center gap-1.5 ${
+              className={`text-sm pl-2 pr-1.5 py-1.5 outline-none bg-transparent cursor-pointer touch-manipulation transition-colors flex items-center gap-1.5 ${
                 theme === "dark"
                   ? "text-zinc-400 hover:text-white"
                   : "text-gray-500 hover:text-gray-900"
@@ -587,10 +583,10 @@ const Chatbot = () => {
                   onClick={() => setDropdownOpen(false)}
                 ></div>
                 <div
-                  className={`absolute bottom-full right-0 mb-3 w-32 rounded-xl overflow-hidden shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-2 border ${
+                  className={`absolute bottom-full right-0 mb-3 w-32 rounded-xl overflow-hidden shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-2 ${
                     theme === "dark"
-                      ? "bg-[#18181b]/95 backdrop-blur-md border-white/10"
-                      : "bg-white border-primary/20"
+                      ? "bg-[#18181b]/95 backdrop-blur-md"
+                      : "bg-white"
                   }`}
                 >
                   <div className="p-1 flex flex-col gap-1">
@@ -600,7 +596,7 @@ const Chatbot = () => {
                         setMode("text");
                         setDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-all ${
+                      className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg text-xs transition-all cursor-pointer touch-manipulation ${
                         mode === "text"
                           ? theme === "dark"
                             ? "bg-white/10 text-white font-medium"
@@ -618,7 +614,7 @@ const Chatbot = () => {
                         setMode("image");
                         setDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-all ${
+                      className={`w-full text-left px-3 py-2.5 sm:py-2 rounded-lg text-xs transition-all cursor-pointer touch-manipulation ${
                         mode === "image"
                           ? theme === "dark"
                             ? "bg-white/10 text-white font-medium"
@@ -641,7 +637,7 @@ const Chatbot = () => {
           <button
             type="button"
             onClick={onStop}
-            className="w-8 h-8 min-w-8 rounded-full bg-linear-to-r from-red-500 to-rose-600 flex items-center justify-center text-white cursor-pointer hover:opacity-90 active:scale-95 transition-all shadow-md animate-pulse mb-0.5"
+            className="w-8 h-8 min-w-8 shrink-0 rounded-full bg-linear-to-r from-red-500 to-rose-600 flex items-center justify-center text-white cursor-pointer touch-manipulation hover:opacity-90 active:scale-95 transition-all shadow-md animate-pulse mb-0.5"
             title="Stop generation"
           >
             <FaSquare size={11} />
@@ -649,7 +645,7 @@ const Chatbot = () => {
         ) : prompt.trim() || mediaFile ? (
           <button
             type="submit"
-            className="w-8 h-8 min-w-8 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white cursor-pointer hover:opacity-90 active:scale-95 transition-all shadow-md mb-0.5"
+            className="w-8 h-8 min-w-8 shrink-0 rounded-full bg-linear-to-r from-[#00E5FF] to-[#0096FF] flex items-center justify-center text-white cursor-pointer touch-manipulation hover:opacity-90 active:scale-95 transition-all shadow-md mb-0.5"
             title="Send message"
           >
             <IoSend size={14} className="translate-x-px" />
@@ -658,7 +654,7 @@ const Chatbot = () => {
           <button
             type="button"
             onClick={toggleRecording}
-            className={`p-2 rounded-full transition-all mb-0.5
+            className={`p-2 shrink-0 rounded-full transition-all touch-manipulation cursor-pointer mb-0.5
             ${
               isRecording
                 ? "text-white animate-pulse bg-linear-to-r from-[#00E5FF] to-[#0096FF]"

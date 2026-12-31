@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import ChatBox from "./components/ChatBox";
 import MediaLibrary from "./pages/MediaLibrary";
 import { FiMenu } from "react-icons/fi";
@@ -13,10 +13,11 @@ import Settings from "./components/Settings";
 
 const App = () => {
   const { user, token, loadingUser, isAuthenticating } = useAppContext();
+  const location = useLocation();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  if (token && loadingUser) {
-    return <div className="bg-linear-to-b from-[#242124] to-[#000000] min-h-dvh w-full" />;
+  if (location.pathname === "/loading" || (token && loadingUser)) {
+    return <Loading />;
   }
   return (
     <>
@@ -30,7 +31,7 @@ const App = () => {
       {user && !isMenuOpen && (
         <button
           onClick={() => setIsMenuOpen(true)}
-          className="fixed top-3 left-3 p-2 rounded-xl md:hidden text-gray-700 dark:text-white bg-white/80 dark:bg-[#18161b]/80 backdrop-blur-md border border-gray-200/70 dark:border-white/10 shadow-xs hover:bg-white dark:hover:bg-white/15 transition-colors z-30 cursor-pointer"
+          className="fixed top-3 left-3 p-2 rounded-xl md:hidden text-gray-700 dark:text-white bg-white/80 dark:bg-black/90 backdrop-blur-md border border-gray-200/70 dark:border-white/10 shadow-xs hover:bg-white dark:hover:bg-white/15 transition-colors z-30 cursor-pointer"
           aria-label="Open menu"
         >
           <FiMenu size={22} />
@@ -38,7 +39,7 @@ const App = () => {
       )}
 
       {user ? (
-        <div className="dark:bg-linear-to-b from-[#242124] to-[#000000] dark:text-white overflow-x-hidden">
+        <div className="dark:bg-black dark:text-white overflow-x-hidden">
           <div className="flex h-dvh w-full overflow-hidden">
             <Sidebar isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
             <Routes>
@@ -48,7 +49,7 @@ const App = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-linear-to-b from-[#242124] to-[#000000] flex items-center justify-center min-h-dvh w-full px-4 py-6">
+        <div className="bg-black flex items-center justify-center min-h-dvh w-full overflow-y-auto px-3 sm:px-4 py-4 sm:py-6">
           <Login />
         </div>
       )}

@@ -246,7 +246,7 @@ const MediaLibrary = () => {
                       </span>
                     </div>
                   ) : (
-                    <div className="relative h-48 flex flex-col items-center justify-center p-5 bg-linear-to-br from-gray-50 to-gray-100 dark:from-[#1b1922] dark:to-[#131218] border-b border-gray-200/70 dark:border-white/10">
+                    <div className="relative h-48 flex flex-col items-center justify-center p-5 bg-linear-to-br from-gray-50 to-gray-100 dark:from-black dark:to-black border-b border-gray-200/70 dark:border-white/10">
                       <div
                         className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 border ${
                           isPdf
@@ -342,7 +342,7 @@ const MediaLibrary = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-[#18161b] border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
+            className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-black border border-gray-200 dark:border-white/15 shadow-2xl overflow-hidden"
           >
             <button
               type="button"

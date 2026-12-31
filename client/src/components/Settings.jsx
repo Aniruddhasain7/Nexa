@@ -136,7 +136,7 @@ const Settings = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col md:flex-row rounded-2xl bg-white dark:bg-[#18161b] text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col md:flex-row rounded-2xl bg-white dark:bg-black text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-white/15 shadow-2xl overflow-hidden"
       >
         <button
           onClick={() => setIsSettingsOpen(false)}
@@ -224,7 +224,7 @@ const Settings = () => {
                     {user?.name?.charAt(0)?.toUpperCase() || "U"}
                   </div>
                   <div
-                    className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-[#18161b] rounded-full"
+                    className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-black rounded-full"
                     title="Online"
                   />
                 </div>
