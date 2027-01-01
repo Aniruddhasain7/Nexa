@@ -118,7 +118,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         />
       )}
       <div
-        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white/95 dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-linear-to-b from-[#242124]/30 to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
+        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white/95 max-md:dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-transparent md:dark:bg-linear-to-b md:dark:from-[#242124]/30 md:dark:to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
           !isMenuOpen && "max-md:-translate-x-full"
         }`}
       >
@@ -292,9 +292,6 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold dark:text-gray-100 truncate">
             {user.name}
-          </p>
-          <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-            {user.email}
           </p>
         </div>
       </div>
