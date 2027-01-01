@@ -192,7 +192,6 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
     }
     setCapturedPhoto(null);
     setCapturedFile(null);
-    startCamera();
   };
 
   const handleConfirm = () => {

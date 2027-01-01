@@ -61,27 +61,29 @@ const Message = ({ message, onTypingTick, onTypingComplete, stopTyping }) => {
   const messageRef = useRef(null);
   const indexRef = useRef(0);
   const lastFrameRef = useRef(0);
-  const shouldAnimate = Boolean(
-    message.role === "assistant" && message._animate && !message.isImage && message.content
-  );
-
-  const [displayedContent, setDisplayedContent] = useState(
-    shouldAnimate ? "" : message.content || ""
-  );
-  const [isTyping, setIsTyping] = useState(shouldAnimate);
+  const onTypingTickRef = useRef(onTypingTick);
+  const onTypingCompleteRef = useRef(onTypingComplete);
 
   useEffect(() => {
-    if (!shouldAnimate) {
-      setDisplayedContent(message.content || "");
-      setIsTyping(false);
-      return;
-    }
+    onTypingTickRef.current = onTypingTick;
+    onTypingCompleteRef.current = onTypingComplete;
+  });
 
-    const fullText = message.content || "";
+  const fullText = message.content || "";
+  const shouldAnimate = Boolean(
+    message.role === "assistant" && message._animate && !message.isImage && fullText
+  );
+
+  const [typingState, setTypingState] = useState({ source: fullText, length: 0 });
+  const currentLength = typingState.source === fullText ? typingState.length : 0;
+  const displayedContent = shouldAnimate ? fullText.slice(0, currentLength) : fullText;
+  const isTyping = shouldAnimate && !stopTyping && currentLength < fullText.length;
+
+  useEffect(() => {
+    if (!shouldAnimate || stopTyping) return;
+
     indexRef.current = 0;
     lastFrameRef.current = 0;
-    setDisplayedContent("");
-    setIsTyping(true);
 
     let rafId;
     const chunkSize = Math.max(2, Math.min(18, Math.ceil(fullText.length / 180)));
@@ -92,12 +94,11 @@ const Message = ({ message, onTypingTick, onTypingComplete, stopTyping }) => {
         lastFrameRef.current = timestamp;
         const nextIndex = Math.min(indexRef.current + chunkSize, fullText.length);
         indexRef.current = nextIndex;
-        setDisplayedContent(fullText.slice(0, nextIndex));
-        onTypingTick?.();
+        setTypingState({ source: fullText, length: nextIndex });
+        onTypingTickRef.current?.();
 
         if (nextIndex >= fullText.length) {
-          setIsTyping(false);
-          onTypingComplete?.();
+          onTypingCompleteRef.current?.();
           return;
         }
       }
@@ -106,14 +107,13 @@ const Message = ({ message, onTypingTick, onTypingComplete, stopTyping }) => {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [message.content, shouldAnimate]);
+  }, [fullText, shouldAnimate, stopTyping]);
 
   useEffect(() => {
-    if (shouldAnimate && stopTyping && isTyping) {
-      setIsTyping(false);
-      onTypingComplete?.(displayedContent);
+    if (shouldAnimate && stopTyping) {
+      onTypingCompleteRef.current?.(fullText.slice(0, indexRef.current));
     }
-  }, [stopTyping, shouldAnimate, isTyping, displayedContent, onTypingComplete]);
+  }, [stopTyping, shouldAnimate, fullText]);
 
   useEffect(() => {
     if (!message.isImage && !isTyping && messageRef.current) {

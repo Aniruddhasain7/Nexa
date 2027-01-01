@@ -17,7 +17,7 @@ const GEMINI_MODELS = [
 ];
 
 const SYSTEM_PROMPT =
-  "You are Nexa, a helpful AI assistant. Maintain full context across the entire conversation—resolve references like 'it', 'that', 'this', or follow-up instructions like 'answer in brief', 'explain more', or 'try again' using prior messages. Answer only what the user asked, and match your response length to their request. Give short, direct answers for simple questions, and detailed explanations only when the user asks for them. Avoid unnecessary filler, fluff, or unrequested extra sections.";
+  "You are Nexa, a helpful AI assistant. Maintain full context across the entire conversation—resolve references like 'it', 'that', 'this', or follow-up instructions like 'answer in brief', 'explain more', or 'try again' using prior messages. Do not give overly short or terse answers; provide clear, complete, well-structured explanations with helpful detail and examples where appropriate so the user gets a proper answer. Only keep a response brief if the user explicitly asks for a short or brief answer. Avoid irrelevant filler or off-topic content.";
 
 const MAX_HISTORY_MESSAGES = 60;
 const MAX_HISTORY_CHARS = 120000;
@@ -83,7 +83,6 @@ const buildConversationHistory = (messages = []) => {
 
   selected.reverse();
 
-  // Drop leading orphan assistant message if trimming cut mid-turn
   while (selected.length > 0 && selected[0].role === "assistant") {
     selected.shift();
   }
@@ -131,6 +130,10 @@ export const textMessageController = async (req, res) => {
       return res.json({ success: false, message: "Prompt cannot be empty" });
     }
 
+    if (!chatId) {
+      return res.json({ success: false, message: "Chat ID is required" });
+    }
+
     const chat = await Chat.findOne({ userId, _id: chatId });
     if (!chat) {
       return res.json({ success: false, message: "Chat not found" });
@@ -148,6 +151,11 @@ export const textMessageController = async (req, res) => {
 
     if (clientDisconnected) return;
 
+    const replyContent = choices?.[0]?.message?.content?.trim();
+    if (!replyContent) {
+      throw new Error("AI returned an empty response. Please try again.");
+    }
+
     chat.messages.push({
       role: "user",
       content: prompt,
@@ -160,7 +168,7 @@ export const textMessageController = async (req, res) => {
 
     const reply = {
       role: "assistant",
-      content: choices[0].message.content,
+      content: replyContent,
       timestamp: Date.now(),
       isImage: false,
     };
@@ -189,6 +197,10 @@ export const imageMessageController = async (req, res) => {
 
     if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
       return res.json({ success: false, message: "Prompt cannot be empty" });
+    }
+
+    if (!chatId) {
+      return res.json({ success: false, message: "Chat ID is required" });
     }
 
     const chat = await Chat.findOne({ userId, _id: chatId });
@@ -268,6 +280,7 @@ export const uploadMediaController = async (req, res) => {
     const file = req.file;
 
     if (!file) return res.json({ success: false, message: "No file uploaded" });
+    if (!chatId) return res.json({ success: false, message: "Chat ID is required" });
 
     const chat = await Chat.findOne({ userId, _id: chatId });
     if (!chat) return res.json({ success: false, message: "Chat not found" });
@@ -353,13 +366,18 @@ export const uploadMediaController = async (req, res) => {
 
     if (clientDisconnected) return;
 
+    const replyContent = choices?.[0]?.message?.content?.trim();
+    if (!replyContent) {
+      throw new Error("AI returned an empty response. Please try again.");
+    }
+
     userMessage.extractedText = storedExtractedText;
     chat.messages.push(userMessage);
     if (chat.name === "New Chat") chat.name = userContent.slice(0, 30);
 
     const reply = {
       role: "assistant",
-      content: choices[0].message.content,
+      content: replyContent,
       timestamp: Date.now(),
       isImage: false,
     };

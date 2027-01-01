@@ -404,7 +404,7 @@ const Chatbot = () => {
           <div className="w-full max-w-187.5 mx-auto">
             {messages.map((message, index) => (
               <Message
-                key={index}
+                key={`${selectedChat?._id || "chat"}-${index}`}
                 message={message}
                 stopTyping={stopTyping}
                 onTypingTick={handleTypingTick}
@@ -453,7 +453,9 @@ const Chatbot = () => {
             >
               <span className="text-xl sm:text-2xl">📄</span>
               <span className="text-[10px] mt-1 text-gray-500 dark:text-zinc-400 truncate w-14 sm:w-16 text-center">
-                {mediaFile.name.split(".").pop().toUpperCase()}
+                {mediaFile.name.includes(".")
+                  ? mediaFile.name.split(".").pop().toUpperCase()
+                  : "FILE"}
               </span>
             </div>
           )}
