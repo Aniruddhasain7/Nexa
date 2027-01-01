@@ -21,7 +21,11 @@ const App = () => {
   }
   return (
     <>
-      <Toaster />
+      <Toaster
+        containerStyle={{
+          top: "max(0.75rem, env(safe-area-inset-top))",
+        }}
+      />
       {isAuthenticating && (
         <div className="fixed inset-0 z-50">
           <Loading />
@@ -31,7 +35,7 @@ const App = () => {
       {user && !isMenuOpen && (
         <button
           onClick={() => setIsMenuOpen(true)}
-          className="fixed top-3 left-3 p-2 rounded-xl md:hidden text-gray-700 dark:text-white bg-white/80 dark:bg-[#18161b]/80 backdrop-blur-md border border-gray-200/70 dark:border-white/10 shadow-xs hover:bg-white dark:hover:bg-white/15 transition-colors z-30 cursor-pointer"
+          className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] p-2 rounded-xl md:hidden text-gray-700 dark:text-white bg-white/80 dark:bg-[#18161b]/80 backdrop-blur-md border border-gray-200/70 dark:border-white/10 shadow-xs hover:bg-white dark:hover:bg-white/15 transition-colors z-30 cursor-pointer touch-manipulation"
           aria-label="Open menu"
         >
           <FiMenu size={22} />

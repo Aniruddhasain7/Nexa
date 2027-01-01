@@ -11,19 +11,95 @@ const getMedType = (mime) => {
 };
 
 const GEMINI_MODELS = [
-  "gemini-3.1-flash-lite",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-pro",
+  "gemini-3.8-flash",
+  "gemini-3.1-pro-preview",
+  "gemini-2.5-flash",
 ];
+
+const SYSTEM_PROMPT =
+  "You are Nexa, a helpful AI assistant. Maintain full context across the entire conversation—resolve references like 'it', 'that', 'this', or follow-up instructions like 'answer in brief', 'explain more', or 'try again' using prior messages. Answer only what the user asked, and match your response length to their request. Give short, direct answers for simple questions, and detailed explanations only when the user asks for them. Avoid unnecessary filler, fluff, or unrequested extra sections.";
+
+const MAX_HISTORY_MESSAGES = 60;
+const MAX_HISTORY_CHARS = 120000;
+const MAX_HISTORY_IMAGES = 4;
+
+const buildConversationHistory = (messages = []) => {
+  const validMessages = messages.filter(
+    (msg) =>
+      (msg.role === "user" || msg.role === "assistant") &&
+      typeof msg.content === "string" &&
+      msg.content.trim().length > 0,
+  );
+
+  const selected = [];
+  let totalChars = 0;
+  let imageCount = 0;
+
+  for (let i = validMessages.length - 1; i >= 0; i--) {
+    if (selected.length >= MAX_HISTORY_MESSAGES) break;
+
+    const msg = validMessages[i];
+    let formatted;
+    let charCost = 0;
+
+    if (msg.isImage) {
+      const content = `[Generated image: ${msg.content}]`;
+      formatted = { role: msg.role, content };
+      charCost = content.length;
+    } else if (msg.role === "user" && msg.mediaUrl && msg.mediaType === "image") {
+      if (imageCount < MAX_HISTORY_IMAGES) {
+        formatted = {
+          role: "user",
+          content: [
+            { type: "text", text: msg.content },
+            { type: "image_url", image_url: { url: msg.mediaUrl } },
+          ],
+        };
+        imageCount += 1;
+        charCost = msg.content.length + 1000;
+      } else {
+        const content = `${msg.content}\n[Previously attached image]`;
+        formatted = { role: "user", content };
+        charCost = content.length;
+      }
+    } else if (msg.role === "user" && msg.mediaUrl && msg.mediaType) {
+      const content = msg.extractedText
+        ? `${msg.content}\n\n${msg.extractedText}`
+        : `${msg.content}\n[Previously attached ${msg.mediaType}]`;
+      formatted = { role: "user", content };
+      charCost = content.length;
+    } else {
+      formatted = { role: msg.role, content: msg.content };
+      charCost = msg.content.length;
+    }
+
+    if (selected.length > 0 && totalChars + charCost > MAX_HISTORY_CHARS) {
+      break;
+    }
+
+    selected.push(formatted);
+    totalChars += charCost;
+  }
+
+  selected.reverse();
+
+  // Drop leading orphan assistant message if trimming cut mid-turn
+  while (selected.length > 0 && selected[0].role === "assistant") {
+    selected.shift();
+  }
+
+  return selected;
+};
 
 const createGeminiCompletion = async (messages, models = GEMINI_MODELS) => {
   let lastError = null;
+  const fullMessages = [{ role: "system", content: SYSTEM_PROMPT }, ...messages];
 
   for (const model of models) {
     try {
       const response = await openai.chat.completions.create({
         model,
-        messages,
+        messages: fullMessages,
       });
       return response;
     } catch (error) {
@@ -60,7 +136,10 @@ export const textMessageController = async (req, res) => {
       return res.json({ success: false, message: "Chat not found" });
     }
 
+    const history = buildConversationHistory(chat.messages);
+
     const { choices } = await createGeminiCompletion([
+      ...history,
       {
         role: "user",
         content: prompt,
@@ -223,6 +302,7 @@ export const uploadMediaController = async (req, res) => {
     };
 
     let aiMessages;
+    let storedExtractedText = null;
     if (medType === "image") {
       aiMessages = [
         {
@@ -249,6 +329,7 @@ export const uploadMediaController = async (req, res) => {
         ? `[Attached PDF Document: "${file.originalname}" (${numPages} page${numPages > 1 ? "s" : ""})]\n\nExtracted Text Content:\n${pdfText.slice(0, 15000)}`
         : `[Attached PDF Document: "${file.originalname}" (${numPages} page${numPages > 1 ? "s" : ""})]\n\nNote: No text could be automatically extracted from this PDF document (it may contain scanned image pages).`;
 
+      storedExtractedText = pdfContext;
       aiMessages = [
         {
           role: "user",
@@ -257,18 +338,22 @@ export const uploadMediaController = async (req, res) => {
       ];
     } else {
       const textContent = file.buffer.toString("utf-8");
+      const fileContext = `[Attached File: "${file.originalname}"]\n\nFile contents:\n${textContent.slice(0, 10000)}`;
+      storedExtractedText = fileContext;
       aiMessages = [
         {
           role: "user",
-          content: `${userContent}\n\nFile contents:\n${textContent.slice(0, 10000)}`,
+          content: `${userContent}\n\n${fileContext}`,
         },
       ];
     }
 
-    const { choices } = await createGeminiCompletion(aiMessages);
+    const history = buildConversationHistory(chat.messages);
+    const { choices } = await createGeminiCompletion([...history, ...aiMessages]);
 
     if (clientDisconnected) return;
 
+    userMessage.extractedText = storedExtractedText;
     chat.messages.push(userMessage);
     if (chat.name === "New Chat") chat.name = userContent.slice(0, 30);
 

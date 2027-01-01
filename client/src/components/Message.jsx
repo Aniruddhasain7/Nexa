@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "../context/AppContext";
 import moment from "moment";
 import Markdown from "react-markdown";
@@ -56,15 +56,70 @@ const MediaAttachment = ({ mediaUrl, mediaType, isLocal }) => {
   );
 };
 
-const Message = ({ message }) => {
+const Message = ({ message, onTypingTick, onTypingComplete, stopTyping }) => {
   const { user } = useAppContext();
   const messageRef = useRef(null);
+  const indexRef = useRef(0);
+  const lastFrameRef = useRef(0);
+  const shouldAnimate = Boolean(
+    message.role === "assistant" && message._animate && !message.isImage && message.content
+  );
+
+  const [displayedContent, setDisplayedContent] = useState(
+    shouldAnimate ? "" : message.content || ""
+  );
+  const [isTyping, setIsTyping] = useState(shouldAnimate);
 
   useEffect(() => {
-    if (!message.isImage && messageRef.current) {
+    if (!shouldAnimate) {
+      setDisplayedContent(message.content || "");
+      setIsTyping(false);
+      return;
+    }
+
+    const fullText = message.content || "";
+    indexRef.current = 0;
+    lastFrameRef.current = 0;
+    setDisplayedContent("");
+    setIsTyping(true);
+
+    let rafId;
+    const chunkSize = Math.max(2, Math.min(18, Math.ceil(fullText.length / 180)));
+    const tickInterval = 18;
+
+    const step = (timestamp) => {
+      if (!lastFrameRef.current || timestamp - lastFrameRef.current >= tickInterval) {
+        lastFrameRef.current = timestamp;
+        const nextIndex = Math.min(indexRef.current + chunkSize, fullText.length);
+        indexRef.current = nextIndex;
+        setDisplayedContent(fullText.slice(0, nextIndex));
+        onTypingTick?.();
+
+        if (nextIndex >= fullText.length) {
+          setIsTyping(false);
+          onTypingComplete?.();
+          return;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [message.content, shouldAnimate]);
+
+  useEffect(() => {
+    if (shouldAnimate && stopTyping && isTyping) {
+      setIsTyping(false);
+      onTypingComplete?.(displayedContent);
+    }
+  }, [stopTyping, shouldAnimate, isTyping, displayedContent, onTypingComplete]);
+
+  useEffect(() => {
+    if (!message.isImage && !isTyping && messageRef.current) {
       Prism.highlightAllUnder(messageRef.current);
     }
-  }, [message.content, message.isImage]);
+  }, [displayedContent, message.isImage, isTyping]);
 
   const isLocal = message._isLocal;
 
@@ -95,8 +150,7 @@ const Message = ({ message }) => {
         </div>
       ) : (
         <div
-          className="inline-flex flex-col gap-2 p-2.5 px-3 sm:p-3 sm:px-4 max-w-[95%] sm:max-w-2xl min-w-0 overflow-x-auto bg-gray-100/90 border border-gray-200/90
-          dark:border-0 dark:bg-[#121214]/95 dark:backdrop-blur-md shadow-xs dark:shadow-md dark:shadow-black/50 rounded-2xl my-3 sm:my-4"
+          className="inline-flex flex-col gap-2 py-2.5 sm:py-3 w-full max-w-full min-w-0 overflow-x-auto bg-transparent my-3 sm:my-4"
         >
           {message.isImage ? (
             <img
@@ -105,13 +159,19 @@ const Message = ({ message }) => {
               className="w-full max-w-full sm:max-w-md mt-1 sm:mt-2 rounded-xl"
             />
           ) : (
-            <div className="text-sm text-gray-900 dark:text-zinc-200 reset-tw leading-relaxed min-w-0">
-              <Markdown>{message.content}</Markdown>
+            <div
+              className={`text-sm text-gray-900 dark:text-zinc-200 reset-tw leading-relaxed min-w-0 ${
+                isTyping ? "typing-cursor" : ""
+              }`}
+            >
+              <Markdown>{displayedContent}</Markdown>
             </div>
           )}
-          <span className="text-[11px] sm:text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
-            {moment(message.timestamp).fromNow()}
-          </span>
+          {!isTyping && (
+            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
+              {moment(message.timestamp).fromNow()}
+            </span>
+          )}
         </div>
       )}
     </div>

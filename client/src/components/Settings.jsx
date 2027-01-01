@@ -153,7 +153,7 @@ const Settings = () => {
         </button>
 
         <div className="w-full md:w-64 p-4 md:p-5 bg-gray-50/80 dark:bg-[#121115]/80 border-b md:border-b-0 md:border-r border-gray-200 dark:border-white/10 flex flex-col shrink-0">
-          <div className="flex items-center gap-2.5 pb-4 mb-3 border-b border-gray-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5 pb-4 mb-3 pr-10 md:pr-0 border-b border-gray-200 dark:border-white/10">
             <img
               src={logo}
               alt="Nexa Logo"
@@ -212,7 +212,7 @@ const Settings = () => {
           )}
         </div>
 
-        <div className="flex-1 min-h-0 p-5 md:p-6 overflow-y-auto md:max-h-[90vh]">
+        <div className="flex-1 min-h-0 p-4 sm:p-5 md:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-y-contain md:max-h-[90vh]">
           {activeSettingsTab === "account" && (
             <div className="space-y-4">
               <div>
@@ -272,7 +272,7 @@ const Settings = () => {
                       );
                     }}
                     placeholder="Enter your full name"
-                    className="flex-1 min-w-0 px-3.5 py-2 text-xs rounded-lg bg-white dark:bg-black/30 border border-gray-300 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/40 text-gray-900 dark:text-white placeholder:text-gray-400"
+                    className="flex-1 min-w-0 px-3.5 py-2 text-base sm:text-xs rounded-lg bg-white dark:bg-black/30 border border-gray-300 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/40 text-gray-900 dark:text-white placeholder:text-gray-400"
                   />
                   <button
                     type="submit"

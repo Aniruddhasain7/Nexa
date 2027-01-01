@@ -153,7 +153,7 @@ const MediaLibrary = () => {
   };
 
   return (
-    <div className="flex-1 min-w-0 h-full overflow-y-auto p-4 pt-14 md:p-6 md:pt-8 xl:px-12 2xl:px-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain p-4 pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] md:p-6 md:pt-8 xl:px-12 2xl:px-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -172,7 +172,7 @@ const MediaLibrary = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search prompts, chats, files..."
-              className="w-full text-xs bg-transparent outline-none text-gray-900 dark:text-white placeholder:text-gray-400"
+              className="w-full text-base sm:text-xs bg-transparent outline-none text-gray-900 dark:text-white placeholder:text-gray-400"
             />
             {search && (
               <button
@@ -368,11 +368,11 @@ const MediaLibrary = () => {
               <img
                 src={previewItem.url}
                 alt={previewItem.title}
-                className="max-h-[68vh] w-auto object-contain"
+                className="max-h-[58dvh] sm:max-h-[68vh] w-auto object-contain"
               />
             </div>
 
-            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-gray-200 dark:border-white/10">
+            <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-gray-200 dark:border-white/10">
               <div className="min-w-0">
                 <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white line-clamp-2">
                   {previewItem.title}

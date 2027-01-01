@@ -19,6 +19,7 @@ const Input = ({
   hint,
   required = false,
   disabled = false,
+  autoComplete = "off",
 }) => {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -51,6 +52,7 @@ const Input = ({
           onChange={onChange}
           required={required}
           disabled={disabled}
+          autoComplete={autoComplete}
         />
 
         {type === "password" && (
@@ -203,6 +205,7 @@ const Login = () => {
   return (
     <form
       onSubmit={handleSubmit}
+      autoComplete="off"
       className="flex flex-col gap-4 sm:gap-5 m-auto items-center p-5 py-6 sm:p-8 w-full max-w-[29rem]
       text-gray-300 rounded-2xl shadow-2xl border border-white/10
       bg-white/5 backdrop-blur-xl"

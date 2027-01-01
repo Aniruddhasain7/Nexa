@@ -350,7 +350,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
         </div>
 
         <div
-          className={`px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-t shrink-0 ${
+          className={`px-3 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:py-4 flex items-center justify-between border-t shrink-0 ${
             isDark ? "border-white/10 bg-[#141416]" : "border-gray-100 bg-gray-50/80"
           }`}
         >
@@ -380,12 +380,12 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
             </div>
           ) : (
             <div className="w-full flex items-center justify-between">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => setUseTimer(!useTimer)}
                   disabled={!!error || isLoading}
-                  className={`p-2.5 rounded-full transition-all cursor-pointer text-xs flex items-center gap-1.5 ${
+                  className={`p-2 sm:p-2.5 rounded-full transition-all cursor-pointer touch-manipulation text-xs flex items-center gap-1.5 ${
                     useTimer
                       ? "bg-[#00E5FF]/20 text-[#00E5FF] border border-[#00E5FF]/40"
                       : isDark
@@ -422,7 +422,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
                 className="relative group p-1 rounded-full cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-transform active:scale-95"
                 title="Take photo"
               >
-                <div className="w-16 h-16 rounded-full border-2 border-[#00E5FF]/70 flex items-center justify-center p-1 group-hover:border-[#00E5FF] group-hover:shadow-[0_0_15px_rgba(0,229,255,0.4)] transition-all">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-[#00E5FF]/70 flex items-center justify-center p-1 group-hover:border-[#00E5FF] group-hover:shadow-[0_0_15px_rgba(0,229,255,0.4)] transition-all">
                   <div className="w-full h-full rounded-full bg-linear-to-tr from-[#00E5FF] to-[#0096FF] group-hover:scale-95 transition-transform flex items-center justify-center shadow-md shadow-[#0096FF]/30">
                     <div className="w-6 h-6 rounded-full bg-white/20" />
                   </div>

@@ -12,6 +12,7 @@ const ChatSchema=new mongoose.Schema({
             timestamp: { type: Number, required: true },
             mediaUrl: { type: String, default: null },
             mediaType: { type: String, default: null },
+            extractedText: { type: String, default: null },
         }
     ]
 },{timestamps: true})

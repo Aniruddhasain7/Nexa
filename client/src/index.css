@@ -6,6 +6,10 @@
 
 *{
       font-family: "Outfit", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+}
+html, body {
+      overscroll-behavior: none;
 }
 @theme {
     --color-primary: #2563EB;
@@ -59,4 +63,32 @@
 
 .animate-shimmer {
   animation: shimmer 2s infinite ease-in-out;
+}
+
+@keyframes cursor-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.typing-cursor > :last-child::after,
+.typing-cursor > ul:last-child > li:last-child::after,
+.typing-cursor > ol:last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: -2px;
+  border-radius: 2px;
+  background-color: #00E5FF;
+  animation: cursor-blink 0.9s ease-in-out infinite;
+}
+
+.typing-cursor > ul:last-child::after,
+.typing-cursor > ol:last-child::after {
+  content: none;
 }

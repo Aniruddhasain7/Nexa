@@ -31,6 +31,7 @@ const Chatbot = () => {
   const textareaRef = useRef(null);
   const recognitionRef = useRef(null);
   const previewHandedOffRef = useRef(false);
+  const prevChatIdRef = useRef(null);
 
   const { selectedChat, theme, user, axios, token, fetchUserChats, autoScroll, sendWithEnter } =
     useAppContext();
@@ -47,6 +48,8 @@ const Chatbot = () => {
   const [mediaFile, setMediaFile] = useState(null);
   const [mediaPreview, setMediaPreview] = useState(null);
   const [mediaType, setMediaType] = useState(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const [stopTyping, setStopTyping] = useState(false);
   const [chatBoxPlaceholder, setChatBoxPlaceholder] =
     useState("Ask me anything");
 
@@ -157,8 +160,15 @@ const Chatbot = () => {
               break;
             }
           }
-          return [...copy, data.reply];
+          return [
+            ...copy,
+            data.reply.isImage ? data.reply : { ...data.reply, _animate: true },
+          ];
         });
+        if (!data.reply.isImage) {
+          setIsTyping(true);
+          setStopTyping(false);
+        }
         await fetchUserChats();
       } else {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -215,7 +225,15 @@ const Chatbot = () => {
       );
 
       if (data.success) {
-        setMessages((prev) => [...prev, data.reply]);
+        const shouldAnimateReply = !data.reply.isImage;
+        setMessages((prev) => [
+          ...prev,
+          shouldAnimateReply ? { ...data.reply, _animate: true } : data.reply,
+        ]);
+        if (shouldAnimateReply) {
+          setIsTyping(true);
+          setStopTyping(false);
+        }
         await fetchUserChats();
       } else {
         toast.error(data.message);
@@ -237,7 +255,7 @@ const Chatbot = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || isTyping) return;
     if (mediaFile) {
       await sendWithMedia();
     } else {
@@ -287,9 +305,38 @@ const Chatbot = () => {
 
   const onStop = () => {
     if (abortControllerRef.current) abortControllerRef.current.abort();
+    if (isTyping) setStopTyping(true);
+  };
+
+  const handleTypingTick = () => {
+    if (containerRef.current && autoScroll) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    }
+  };
+
+  const handleTypingComplete = (index, partialContent) => {
+    setMessages((prev) =>
+      prev.map((msg, i) =>
+        i === index
+          ? {
+              ...msg,
+              _animate: false,
+              content: typeof partialContent === "string" ? partialContent : msg.content,
+            }
+          : msg
+      )
+    );
+    setIsTyping(false);
+    setStopTyping(false);
   };
 
   useEffect(() => {
+    const nextChatId = selectedChat?._id || null;
+    if (prevChatIdRef.current === nextChatId) return;
+    prevChatIdRef.current = nextChatId;
+
+    setIsTyping(false);
+    setStopTyping(false);
     if (selectedChat) {
       setMessages(selectedChat.messages || []);
       const randomChatBox =
@@ -336,8 +383,8 @@ const Chatbot = () => {
   );
 
   return (
-    <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-3 pt-14 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-10 md:pt-10 xl:mx-20 2xl:pr-10">
-      <div ref={containerRef} className="flex-1 min-h-0 mb-3 md:mb-5 overflow-y-auto overflow-x-hidden">
+    <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-3 pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-10 md:pt-10 xl:mx-20 2xl:pr-10">
+      <div ref={containerRef} className="flex-1 min-h-0 mb-3 md:mb-5 overflow-y-auto overscroll-y-contain overflow-x-hidden">
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center gap-2 px-2">
             <img
@@ -345,22 +392,32 @@ const Chatbot = () => {
               alt="Nexa Logo"
               className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mb-1 sm:mb-2 select-none"
             />
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold text-center text-gray-900 dark:text-white leading-tight">
+            <h1 className="text-2xl sm:text-5xl lg:text-6xl font-semibold text-center text-gray-900 dark:text-white leading-tight">
               Hi {user?.name?.split(" ")[0] || "there"}
             </h1>
-            <p className="mt-2 sm:mt-3 text-lg sm:text-3xl lg:text-4xl text-center text-gray-500 dark:text-gray-300 leading-snug">
+            <p className="mt-1.5 sm:mt-3 text-base sm:text-3xl lg:text-4xl text-center text-gray-500 dark:text-gray-300 leading-snug">
               {chatBoxPlaceholder}
             </p>
           </div>
         )}
-        {messages.map((message, index) => (
-          <Message key={index} message={message} />
-        ))}
-        {loading && (
-          <div className="loader flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-gray-500 dark:bg-white animate-bounce"></div>
-            <div className="w-1.5 h-1.5 rounded-full bg-gray-500 dark:bg-white animate-bounce"></div>
-            <div className="w-1.5 h-1.5 rounded-full bg-gray-500 dark:bg-white animate-bounce"></div>
+        {(messages.length > 0 || loading) && (
+          <div className="w-full max-w-187.5 mx-auto">
+            {messages.map((message, index) => (
+              <Message
+                key={index}
+                message={message}
+                stopTyping={stopTyping}
+                onTypingTick={handleTypingTick}
+                onTypingComplete={(partial) => handleTypingComplete(index, partial)}
+              />
+            ))}
+            {loading && (
+              <div className="loader flex items-center gap-1.5">
+                <div className="w-1.5 h-1.5 rounded-full bg-gray-500 dark:bg-white animate-bounce"></div>
+                <div className="w-1.5 h-1.5 rounded-full bg-gray-500 dark:bg-white animate-bounce"></div>
+                <div className="w-1.5 h-1.5 rounded-full bg-gray-500 dark:bg-white animate-bounce"></div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -439,7 +496,7 @@ const Chatbot = () => {
           <button
             type="button"
             onClick={() => setAttachMenuOpen(!attachMenuOpen)}
-            className={`p-2 rounded-full cursor-pointer transition-all duration-300 ${
+            className={`p-2 rounded-full cursor-pointer touch-manipulation transition-all duration-300 ${
               mediaFile
                 ? "text-white bg-linear-to-r from-[#00E5FF] to-[#0096FF]"
                 : attachMenuOpen
@@ -638,7 +695,7 @@ const Chatbot = () => {
           </div>
         )}
 
-        {loading ? (
+        {loading || isTyping ? (
           <button
             type="button"
             onClick={onStop}

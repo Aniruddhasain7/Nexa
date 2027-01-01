@@ -62,7 +62,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         />
       )}
       <div
-        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 p-5 bg-white/95 dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-linear-to-b from-[#242124]/30 to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
+        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white/95 dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-linear-to-b from-[#242124]/30 to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
           !isMenuOpen && "max-md:-translate-x-full"
         }`}
       >
@@ -88,7 +88,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
           value={search}
           type="text"
           placeholder="Search conversation"
-          className="text-xs placeholder:text-gray-400 outline-none w-full bg-transparent text-gray-900 dark:text-white"
+          className="text-base md:text-xs placeholder:text-gray-400 outline-none w-full bg-transparent text-gray-900 dark:text-white"
         />
       </div>
 
@@ -98,7 +98,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         </p>
       )}
 
-      <div className="flex-1 overflow-y-scroll mt-2 text-sm space-y-2.5">
+      <div className="flex-1 overflow-y-auto overscroll-y-contain mt-2 text-sm space-y-2.5">
         {chats
           .filter((chat) =>
             chat.messages?.[0]
@@ -192,7 +192,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
       <button
         onClick={() => setIsMenuOpen(false)}
-        className="absolute top-3 right-3 p-1.5 rounded-lg md:hidden text-gray-700 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+        className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 p-1.5 rounded-lg md:hidden text-gray-700 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer touch-manipulation"
         aria-label="Close menu"
       >
         <FiX size={20} />

@@ -19,7 +19,9 @@ export const createChat = async (req, res) => {
 export const getChats = async (req, res) => {
     try {
         const userId = req.user._id
-        const chats = await Chat.find({userId}).sort({ updatedAt: -1 })
+        const chats = await Chat.find({userId})
+            .select("-messages.extractedText")
+            .sort({ updatedAt: -1 })
         res.json({success: true, chats})
     } catch (error) {
         res.json({ success: false, message: error.message })
