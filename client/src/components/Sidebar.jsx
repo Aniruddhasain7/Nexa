@@ -7,10 +7,18 @@ import toast from "react-hot-toast";
 import {
   FiSearch,
   FiTrash2,
+  FiEdit2,
+  FiCheck,
   FiImage,
   FiSettings,
   FiX,
 } from "react-icons/fi";
+
+const getChatTitle = (chat) => {
+  if (chat.name && chat.name !== "New Chat") return chat.name;
+  if (chat.messages?.length > 0) return chat.messages[0]?.content?.slice(0, 32);
+  return chat.name || "New Chat";
+};
 
 const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
   const {
@@ -28,6 +36,54 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
     setActiveSettingsTab,
   } = useAppContext();
   const [search, setSearch] = useState("");
+  const [editingChatId, setEditingChatId] = useState(null);
+  const [editingName, setEditingName] = useState("");
+
+  const startEditing = (e, chat) => {
+    e.stopPropagation();
+    setEditingChatId(chat._id);
+    setEditingName(getChatTitle(chat));
+  };
+
+  const cancelEditing = (e) => {
+    if (e) e.stopPropagation();
+    setEditingChatId(null);
+    setEditingName("");
+  };
+
+  const saveChatName = async (e, chatId) => {
+    if (e) e.stopPropagation();
+    const trimmed = editingName.trim();
+    if (!trimmed) {
+      toast.error("Chat name cannot be empty");
+      return;
+    }
+
+    try {
+      const { data } = await axios.post(
+        "/api/chat/rename",
+        { chatId, name: trimmed },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (data.success) {
+        setChats((prev) =>
+          prev.map((chat) =>
+            chat._id === chatId ? { ...chat, name: data.chat.name } : chat
+          )
+        );
+        setSelectedChat((prev) =>
+          prev?._id === chatId ? { ...prev, name: data.chat.name } : prev
+        );
+        toast.success(data.message || "Chat renamed");
+        setEditingChatId(null);
+        setEditingName("");
+      } else {
+        toast.error(data.message || "Failed to rename chat");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    }
+  };
 
   const deleteChat = async (e, chatId) => {
     try {
@@ -100,43 +156,96 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
 
       <div className="flex-1 overflow-y-auto overscroll-y-contain mt-2 text-sm space-y-2.5">
         {chats
-          .filter((chat) =>
-            chat.messages?.[0]
-              ? (chat.messages[0]?.content || "")
-                  .toLowerCase()
-                  .includes(search.toLowerCase())
-              : (chat.name || "").toLowerCase().includes(search.toLowerCase())
-          )
-          .map((chat) => (
-            <div
-              onClick={() => {
-                navigate("/");
-                setSelectedChat(chat);
-                setIsMenuOpen(false);
-              }}
-              key={chat._id}
-              className="p-2.5 px-3.5 dark:bg-[#31407c]/10 border border-gray-300 dark:border-[#60899f]/15 rounded-md cursor-pointer flex justify-between items-center group hover:border-[#00E5FF]/40 transition-colors"
-            >
-              <div className="min-w-0 flex-1 mr-2">
-                <p className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
-                  {chat.messages?.length > 0
-                    ? chat.messages[0]?.content?.slice(0, 32)
-                    : chat.name}
-                </p>
-                <p className="text-[10px] text-gray-500 dark:text-[#B1A6C0] mt-0.5">
-                  {moment(chat.updatedAt).fromNow()}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-all cursor-pointer shrink-0 rounded-md hover:bg-red-500/10 md:opacity-0 md:group-hover:opacity-100"
-                title="Delete chat"
-                onClick={(e) => deleteChat(e, chat._id)}
+          .filter((chat) => {
+            const q = search.toLowerCase();
+            return (
+              getChatTitle(chat).toLowerCase().includes(q) ||
+              (chat.messages?.[0]?.content || "").toLowerCase().includes(q)
+            );
+          })
+          .map((chat) => {
+            const isEditing = editingChatId === chat._id;
+            return (
+              <div
+                onClick={() => {
+                  if (isEditing) return;
+                  navigate("/");
+                  setSelectedChat(chat);
+                  setIsMenuOpen(false);
+                }}
+                key={chat._id}
+                className="p-2.5 px-3.5 dark:bg-[#31407c]/10 border border-gray-300 dark:border-[#60899f]/15 rounded-md cursor-pointer flex justify-between items-center group hover:border-[#00E5FF]/40 transition-colors"
               >
-                <FiTrash2 size={14} />
-              </button>
-            </div>
-          ))}
+                {isEditing ? (
+                  <div
+                    className="flex items-center gap-1.5 w-full min-w-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="text"
+                      value={editingName}
+                      onChange={(e) => setEditingName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          saveChatName(e, chat._id);
+                        } else if (e.key === "Escape") {
+                          cancelEditing(e);
+                        }
+                      }}
+                      autoFocus
+                      maxLength={60}
+                      className="flex-1 min-w-0 text-xs px-2 py-1 rounded border border-[#00E5FF]/60 bg-white dark:bg-[#1e1d24] text-gray-900 dark:text-white outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => saveChatName(e, chat._id)}
+                      className="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 rounded cursor-pointer shrink-0"
+                      title="Save name"
+                    >
+                      <FiCheck size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelEditing}
+                      className="p-1 text-gray-500 dark:text-gray-400 hover:bg-gray-500/10 rounded cursor-pointer shrink-0"
+                      title="Cancel"
+                    >
+                      <FiX size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="min-w-0 flex-1 mr-2">
+                      <p className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
+                        {getChatTitle(chat)}
+                      </p>
+                      <p className="text-[10px] text-gray-500 dark:text-[#B1A6C0] mt-0.5">
+                        {moment(chat.updatedAt).fromNow()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-0.5 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        className="p-1.5 text-gray-400 hover:text-cyan-600 dark:text-gray-400 dark:hover:text-cyan-400 transition-all cursor-pointer rounded-md hover:bg-cyan-500/10"
+                        title="Rename chat"
+                        onClick={(e) => startEditing(e, chat)}
+                      >
+                        <FiEdit2 size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-all cursor-pointer rounded-md hover:bg-red-500/10"
+                        title="Delete chat"
+                        onClick={(e) => deleteChat(e, chat._id)}
+                      >
+                        <FiTrash2 size={14} />
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })}
       </div>
 
       <div

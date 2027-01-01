@@ -11,17 +11,17 @@ const getMedType = (mime) => {
 };
 
 const GEMINI_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.1-pro-preview",
-  "gemini-2.5-flash",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-pro",
 ];
 
 const SYSTEM_PROMPT =
   "You are Nexa, a helpful AI assistant. Maintain full context across the entire conversation—resolve references like 'it', 'that', 'this', or follow-up instructions like 'answer in brief', 'explain more', or 'try again' using prior messages. Do not give overly short or terse answers; provide clear, complete, well-structured explanations with helpful detail and examples where appropriate so the user gets a proper answer. Only keep a response brief if the user explicitly asks for a short or brief answer. Avoid irrelevant filler or off-topic content.";
 
-const MAX_HISTORY_MESSAGES = 60;
-const MAX_HISTORY_CHARS = 120000;
-const MAX_HISTORY_IMAGES = 4;
+const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_CHARS = 30000;
+const MAX_HISTORY_IMAGES = 2;
 
 const buildConversationHistory = (messages = []) => {
   const validMessages = messages.filter(
@@ -386,6 +386,101 @@ export const uploadMediaController = async (req, res) => {
     await chat.save();
 
     return res.json({ success: true, reply, mediaUrl, mediaType: medType });
+  } catch (error) {
+    if (res.headersSent || clientDisconnected) return;
+    return res.json({ success: false, message: error.message });
+  }
+};
+
+export const editMessageController = async (req, res) => {
+  let clientDisconnected = false;
+  res.on("close", () => {
+    if (!res.writableEnded) {
+      clientDisconnected = true;
+    }
+  });
+
+  try {
+    const userId = req.user._id;
+    const { chatId, messageIndex, prompt } = req.body;
+    const trimmedPrompt = typeof prompt === "string" ? prompt.trim() : "";
+
+    if (!chatId) {
+      return res.json({ success: false, message: "Chat ID is required" });
+    }
+    if (!trimmedPrompt) {
+      return res.json({ success: false, message: "Prompt cannot be empty" });
+    }
+
+    const chat = await Chat.findOne({ userId, _id: chatId });
+    if (!chat) {
+      return res.json({ success: false, message: "Chat not found" });
+    }
+
+    const idx = Number(messageIndex);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= chat.messages.length) {
+      return res.json({ success: false, message: "Invalid message index" });
+    }
+
+    const targetMessage = chat.messages[idx];
+    if (targetMessage.role !== "user") {
+      return res.json({ success: false, message: "Only user messages can be edited" });
+    }
+
+    const priorMessages = chat.messages.slice(0, idx);
+    const history = buildConversationHistory(priorMessages);
+
+    let aiUserTurn;
+    if (targetMessage.mediaUrl && targetMessage.mediaType === "image") {
+      aiUserTurn = {
+        role: "user",
+        content: [
+          { type: "text", text: trimmedPrompt },
+          { type: "image_url", image_url: { url: targetMessage.mediaUrl } },
+        ],
+      };
+    } else if (targetMessage.extractedText) {
+      aiUserTurn = {
+        role: "user",
+        content: `${trimmedPrompt}\n\n${targetMessage.extractedText}`,
+      };
+    } else {
+      aiUserTurn = {
+        role: "user",
+        content: trimmedPrompt,
+      };
+    }
+
+    const { choices } = await createGeminiCompletion([...history, aiUserTurn]);
+
+    if (clientDisconnected) return;
+
+    const replyContent = choices?.[0]?.message?.content?.trim();
+    if (!replyContent) {
+      throw new Error("AI returned an empty response. Please try again.");
+    }
+
+    const updatedUserMessage = {
+      role: "user",
+      content: trimmedPrompt,
+      timestamp: Date.now(),
+      isImage: false,
+      ...(targetMessage.mediaUrl ? { mediaUrl: targetMessage.mediaUrl } : {}),
+      ...(targetMessage.mediaType ? { mediaType: targetMessage.mediaType } : {}),
+      ...(targetMessage.extractedText ? { extractedText: targetMessage.extractedText } : {}),
+    };
+
+    const reply = {
+      role: "assistant",
+      content: replyContent,
+      timestamp: Date.now(),
+      isImage: false,
+    };
+
+    chat.messages = [...priorMessages, updatedUserMessage, reply];
+    await chat.save();
+
+    return res.json({ success: true, reply });
   } catch (error) {
     if (res.headersSent || clientDisconnected) return;
     return res.json({ success: false, message: error.message });

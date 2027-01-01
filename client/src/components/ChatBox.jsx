@@ -169,7 +169,7 @@ const Chatbot = () => {
           setIsTyping(true);
           setStopTyping(false);
         }
-        await fetchUserChats();
+        fetchUserChats();
       } else {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         toast.error(data.message);
@@ -234,7 +234,7 @@ const Chatbot = () => {
           setIsTyping(true);
           setStopTyping(false);
         }
-        await fetchUserChats();
+        fetchUserChats();
       } else {
         toast.error(data.message);
         setPrompt(promptCopy);
@@ -246,6 +246,68 @@ const Chatbot = () => {
         return;
       }
       setPrompt(textToSend);
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setLoading(false);
+      abortControllerRef.current = null;
+    }
+  };
+
+  const handleEditMessage = async (index, newPrompt) => {
+    const textToSend = formatPrompt(newPrompt);
+    if (!textToSend || loading || isTyping) return;
+    if (!user) return toast("Login to edit message");
+    if (!selectedChat?._id) return toast.error("Please create or select a chat first");
+
+    const prevMessages = messages;
+    const targetMsg = messages[index];
+    if (!targetMsg || targetMsg.role !== "user") return;
+
+    try {
+      setLoading(true);
+      setMessages([
+        ...messages.slice(0, index),
+        {
+          ...targetMsg,
+          content: textToSend,
+          timestamp: Date.now(),
+        },
+      ]);
+
+      abortControllerRef.current = new AbortController();
+      const { data } = await axios.post(
+        "/api/message/edit",
+        {
+          chatId: selectedChat._id,
+          messageIndex: index,
+          prompt: textToSend,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: abortControllerRef.current.signal,
+        },
+      );
+
+      if (data.success) {
+        const shouldAnimateReply = !data.reply.isImage;
+        setMessages((prev) => [
+          ...prev,
+          shouldAnimateReply ? { ...data.reply, _animate: true } : data.reply,
+        ]);
+        if (shouldAnimateReply) {
+          setIsTyping(true);
+          setStopTyping(false);
+        }
+        fetchUserChats();
+      } else {
+        toast.error(data.message || "Failed to resend edited message");
+        setMessages(prevMessages);
+      }
+    } catch (error) {
+      setMessages(prevMessages);
+      if (error.name === "CanceledError" || error.name === "AbortError") {
+        return;
+      }
       toast.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
@@ -383,7 +445,7 @@ const Chatbot = () => {
   );
 
   return (
-    <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-3 pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-10 md:pt-10 xl:mx-20 2xl:pr-10">
+    <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between px-7 sm:px-8 pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-10 md:pt-10 xl:mx-20 2xl:pr-10">
       <div ref={containerRef} className="flex-1 min-h-0 mb-3 md:mb-5 overflow-y-auto overscroll-y-contain overflow-x-hidden">
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center gap-2 px-2">
@@ -401,7 +463,7 @@ const Chatbot = () => {
           </div>
         )}
         {(messages.length > 0 || loading) && (
-          <div className="w-full max-w-187.5 mx-auto">
+          <div className="w-full max-w-[765px] mx-auto">
             {messages.map((message, index) => (
               <Message
                 key={`${selectedChat?._id || "chat"}-${index}`}
@@ -409,6 +471,8 @@ const Chatbot = () => {
                 stopTyping={stopTyping}
                 onTypingTick={handleTypingTick}
                 onTypingComplete={(partial) => handleTypingComplete(index, partial)}
+                onEditMessage={(newPrompt) => handleEditMessage(index, newPrompt)}
+                disableEdit={loading || isTyping}
               />
             ))}
             {loading && (
@@ -484,13 +548,13 @@ const Chatbot = () => {
       <form
         onSubmit={onSubmit}
         className="bg-primary/20 dark:bg-[#18181b]/90 dark:backdrop-blur-md border border-primary/30
-        dark:border-white/10 shadow-xs dark:shadow-2xl dark:shadow-black/50 rounded-[28px] w-full max-w-187.5 p-1.5 sm:p-2.5 pl-2.5 sm:pl-4.5 pr-2 sm:pr-3 mx-auto flex gap-1.5 sm:gap-3 items-end transition-all"
+        dark:border-white/10 shadow-xs dark:shadow-2xl dark:shadow-black/50 rounded-[28px] w-full max-w-[765px] p-1.5 sm:p-2.5 pl-2.5 sm:pl-4.5 pr-2 sm:pr-3 mx-auto flex gap-1.5 sm:gap-3 items-end transition-all"
       >
         <input
           ref={fileInputRef}
           type="file"
           className="hidden"
-          accept="image/*,.txt,.pdf,application/pdf"
+          accept="image/jpeg,image/png,.jpg,.jpeg,.png,.txt,.pdf,application/pdf"
           onChange={handleFileSelect}
         />
 

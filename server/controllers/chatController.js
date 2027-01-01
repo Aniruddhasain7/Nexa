@@ -50,4 +50,34 @@ export const clearAllChats = async (req, res) => {
     }
 }
 
+export const renameChat = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const { chatId, name } = req.body;
+
+        if (!chatId) {
+            return res.json({ success: false, message: "Chat ID is required" });
+        }
+
+        const trimmedName = typeof name === "string" ? name.trim().slice(0, 60) : "";
+        if (!trimmedName) {
+            return res.json({ success: false, message: "Chat name cannot be empty" });
+        }
+
+        const chat = await Chat.findOneAndUpdate(
+            { _id: chatId, userId },
+            { name: trimmedName },
+            { returnDocument: "after" }
+        ).select("-messages.extractedText");
+
+        if (!chat) {
+            return res.json({ success: false, message: "Chat not found" });
+        }
+
+        res.json({ success: true, message: "Chat renamed", chat });
+    } catch (error) {
+        res.json({ success: false, message: error.message });
+    }
+}
+
 

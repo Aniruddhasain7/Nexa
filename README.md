@@ -26,14 +26,14 @@ Built with the **MERN Stack** (React 19, Express.js 5, Node.js, MongoDB), **Gemi
 
 ## 🌟 Features
 
-- 💬 **AI Chat**: Real-time, multi-turn conversations powered by **Gemini AI** (`gemini-3.8-flash`, `gemini-3.1-pro-preview`, `gemini-2.5-flash`) with automatic multi-model fallback and persistent chat history per user.
+- 💬 **AI Chat**: Real-time, multi-turn conversations powered by **Gemini AI** with automatic multi-model fallback, persistent chat history per user, inline **chat renaming**, and **edit & resend** for sent messages.
 - 📸 **Live Camera Capture**: Built-in camera with front/back device switching and instant preview/retake before submitting snapshots directly to **Gemini Vision**.
-- 📤 **Multimodal & Document Analysis**: Upload images (`.jpeg`, `.png`, `.gif`, `.webp`, `.svg`) for visual AI analysis, **PDFs** (`.pdf`) for multi-page text extraction via `unpdf`, and `.txt` files for automatic context injection.
+- 📤 **Multimodal & Document Analysis**: Upload images (`.jpeg`, `.png`) for visual AI analysis, **PDFs** (`.pdf`) for multi-page text extraction via `unpdf`, and `.txt` files for automatic context injection.
 - 🖼️ **AI Image Generation & Media Library**: Generate images from prompts via **ImageKit AI**, then manage all generated art, snapshots, uploads, and documents in **My Media & Files** with category filters, search, lightbox preview, downloads, and **Open in Chat** links.
 - ⚙️ **Settings & Customization**: Update your display name in real time, toggle dark/light mode (saved in `localStorage`), export full chat history as JSON, or clear all sessions with confirmation modals.
 - 🔐 **Authentication**: Secure **JWT** email/password authentication alongside **Google Sign-In** via Firebase OAuth.
 - 🎙️ **Voice Input**: Hands-free speech-to-text prompt input powered natively by the **Web Speech API** (`SpeechRecognition`).
-- 🎨 **Modern UI / UX**: Responsive desktop/mobile layout, markdown rendering with **PrismJS** syntax highlighting and one-click code copy, plus a **Text / Image** mode switcher in the input bar.
+- 🎨 **Modern UI / UX**: Responsive desktop/mobile layout, rich markdown rendering (tables, LaTeX math equations, blockquotes, new-tab links) with **PrismJS** syntax highlighting and one-click code copy, plus a **Text / Image** mode switcher in the input bar.
 
 ---
 
@@ -101,7 +101,7 @@ flowchart TB
 
 1. **Prompt Submission**: User enters a text message or speaks via the Web Speech API.
 2. **API Request**: Axios sends a `POST /api/message/text` request with the chat ID and JWT `Authorization` header.
-3. **Auth & Processing**: JWT middleware authenticates the user, and the message controller forwards the conversation history and prompt to **Gemini AI** (with multi-model fallback: `gemini-3.8-flash` → `gemini-3.1-pro-preview` → `gemini-2.5-flash`).
+3. **Auth & Processing**: JWT middleware authenticates the user, and the message controller forwards the conversation history and prompt to **Gemini AI** (with automatic multi-model fallback).
 4. **Storage & Reply**: Express saves user and assistant messages in **MongoDB** and returns the AI reply for formatted markdown rendering.
 
 #### 2. 📸 Multimodal & Document Analysis Flow
@@ -138,6 +138,7 @@ flowchart TB
 | :----- | :-------------------- | :------- | :--------------------------------------------------- |
 | `GET`  | `/api/chat/create`    | Required | Create a new chat session for the logged-in user     |
 | `GET`  | `/api/chat/get`       | Required | Retrieve all chat sessions for the logged-in user    |
+| `POST` | `/api/chat/rename`    | Required | Rename a specific chat session by `chatId`           |
 | `POST` | `/api/chat/delete`    | Required | Delete a specific chat session by `chatId`           |
 | `POST` | `/api/chat/clear-all` | Required | Delete all chat conversations for the logged-in user |
 
@@ -146,6 +147,7 @@ flowchart TB
 | Method | Endpoint                    | Auth     | Description                                                   |
 | :----- | :-------------------------- | :------- | :------------------------------------------------------------ |
 | `POST` | `/api/message/text`         | Required | Send a text prompt to Gemini AI                               |
+| `POST` | `/api/message/edit`         | Required | Edit a previous user message and regenerate the AI reply      |
 | `POST` | `/api/message/image`        | Required | Generate an AI image via ImageKit dynamic prompt              |
 | `POST` | `/api/message/upload-media` | Required | Upload and analyze an image, live snapshot, PDF, or text file |
 
@@ -163,7 +165,7 @@ flowchart TB
 | **HTTP Client**      | Axios                        |
 | **Auth Client**      | Firebase (Google OAuth)      |
 | **UI Components**    | React Hot Toast, React Icons |
-| **Markdown Parsing** | `react-markdown`, `prismjs`  |
+| **Markdown Parsing** | `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `katex`, `prismjs` |
 | **Date Formatting**  | Moment.js                    |
 
 ### ⚙️ Backend
@@ -183,7 +185,7 @@ flowchart TB
 
 | Service           | Purpose                                                                                                               |
 | :---------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| **Gemini AI API** | Multimodal LLM text completions & vision context (`gemini-3.8-flash`, `gemini-3.1-pro-preview`, `gemini-2.5-flash`) |
+| **Gemini AI API** | Multimodal LLM text completions & vision context                                                                      |
 | **ImageKit CDN**  | Dynamic AI image prompt rendering & media file storage                                                                |
 | **Firebase Auth** | Google OAuth authentication identity verification                                                                     |
 

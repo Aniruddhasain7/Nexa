@@ -18,7 +18,7 @@ html, body {
     display: none;
 }
 
-.reset-tw :not(pre):not(code){
+.reset-tw :where(:not(pre):not(code)){
     all: revert;
 }
 
@@ -38,6 +38,94 @@ html, body {
     display: block;
     overflow-x: auto;
     max-width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.875rem;
+}
+
+.reset-tw table thead,
+.reset-tw table tbody,
+.reset-tw table tr {
+    border-color: rgba(148, 163, 184, 0.25);
+}
+
+.reset-tw table th,
+.reset-tw table td {
+    border: 1px solid rgba(100, 116, 139, 0.3);
+    padding: 0.55rem 0.85rem;
+    text-align: left;
+    vertical-align: top;
+    word-break: normal;
+    overflow-wrap: normal;
+    min-width: 120px;
+}
+
+.reset-tw table th {
+    font-weight: 600;
+    background-color: rgba(37, 99, 235, 0.08);
+}
+
+.dark .reset-tw table th,
+.dark .reset-tw table td {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dark .reset-tw table th {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.dark .reset-tw table tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.reset-tw a {
+    color: #0284c7;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.dark .reset-tw a {
+    color: #38bdf8;
+}
+
+.reset-tw blockquote {
+    border-left: 3px solid rgba(37, 99, 235, 0.5);
+    padding: 0.25rem 0 0.25rem 0.9rem;
+    margin: 0.85rem 0;
+    color: #475569;
+}
+
+.dark .reset-tw blockquote {
+    border-left-color: rgba(56, 189, 248, 0.5);
+    color: #cbd5e1;
+}
+
+.reset-tw hr {
+    border: 0;
+    border-top: 1px solid rgba(100, 116, 139, 0.3);
+    margin: 1rem 0;
+}
+
+.dark .reset-tw hr {
+    border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.reset-tw :not(pre) > code {
+    background-color: rgba(148, 163, 184, 0.2);
+    padding: 0.15em 0.4em;
+    border-radius: 0.35rem;
+    font-size: 0.85em;
+}
+
+.dark .reset-tw :not(pre) > code {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.reset-tw .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 0.25rem 0;
 }
 
 .reset-tw img {
