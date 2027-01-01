@@ -101,7 +101,7 @@ const Message = ({ message }) => {
           {message.isImage ? (
             <img
               src={message.content}
-              alt=""
+              alt="Generated image"
               className="w-full max-w-full sm:max-w-md mt-1 sm:mt-2 rounded-xl"
             />
           ) : (

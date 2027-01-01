@@ -97,6 +97,13 @@ export const textMessageController = async (req, res) => {
 };
 
 export const imageMessageController = async (req, res) => {
+  let clientDisconnected = false;
+  res.on("close", () => {
+    if (!res.writableEnded) {
+      clientDisconnected = true;
+    }
+  });
+
   try {
     const userId = req.user._id;
     const { prompt, chatId } = req.body;
@@ -126,6 +133,8 @@ export const imageMessageController = async (req, res) => {
       timeout: 30000,
     });
 
+    if (clientDisconnected) return;
+
     const base64Image = `data:image/png;base64,${Buffer.from(
       aiImageResponse.data,
       "binary",
@@ -136,6 +145,8 @@ export const imageMessageController = async (req, res) => {
       fileName: `${Date.now()}.png`,
       folder: "nexa",
     });
+
+    if (clientDisconnected) return;
 
     chat.messages.push({
       role: "user",
@@ -159,11 +170,19 @@ export const imageMessageController = async (req, res) => {
 
     return res.json({ success: true, reply });
   } catch (error) {
+    if (res.headersSent || clientDisconnected) return;
     return res.json({ success: false, message: error.message });
   }
 };
 
 export const uploadMediaController = async (req, res) => {
+  let clientDisconnected = false;
+  res.on("close", () => {
+    if (!res.writableEnded) {
+      clientDisconnected = true;
+    }
+  });
+
   try {
     const userId = req.user._id;
     const { chatId, prompt } = req.body;
@@ -183,6 +202,8 @@ export const uploadMediaController = async (req, res) => {
       folder: "nexa/uploads",
     });
 
+    if (clientDisconnected) return;
+
     const mediaUrl = uploadResponse.url;
     const userContent =
       prompt?.trim() ||
@@ -200,8 +221,6 @@ export const uploadMediaController = async (req, res) => {
       mediaUrl,
       mediaType: medType,
     };
-    chat.messages.push(userMessage);
-    if (chat.name === "New Chat") chat.name = userContent.slice(0, 30);
 
     let aiMessages;
     if (medType === "image") {
@@ -248,6 +267,11 @@ export const uploadMediaController = async (req, res) => {
 
     const { choices } = await createGeminiCompletion(aiMessages);
 
+    if (clientDisconnected) return;
+
+    chat.messages.push(userMessage);
+    if (chat.name === "New Chat") chat.name = userContent.slice(0, 30);
+
     const reply = {
       role: "assistant",
       content: choices[0].message.content,
@@ -260,6 +284,7 @@ export const uploadMediaController = async (req, res) => {
 
     return res.json({ success: true, reply, mediaUrl, mediaType: medType });
   } catch (error) {
+    if (res.headersSent || clientDisconnected) return;
     return res.json({ success: false, message: error.message });
   }
 };

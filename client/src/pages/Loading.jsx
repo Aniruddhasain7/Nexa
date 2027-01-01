@@ -2,7 +2,7 @@ import logo from "../assets/logo.png";
 
 const Loading = () => {
   return (
-    <div className="bg-black flex flex-col items-center justify-center min-h-dvh w-full px-4 text-white select-none">
+    <div className="bg-linear-to-b from-[#242124] to-[#000000] flex flex-col items-center justify-center min-h-dvh w-full px-4 text-white select-none">
       <div className="flex flex-col items-center gap-6">
         <div className="relative flex items-center justify-center w-20 h-20">
           <div className="absolute inset-0 rounded-full border border-white/10 border-t-[#00E5FF] animate-spin" />

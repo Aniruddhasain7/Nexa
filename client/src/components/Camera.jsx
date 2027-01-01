@@ -229,7 +229,7 @@ const Camera = ({ isOpen, onClose, onCapture, theme = "dark" }) => {
       <div
         className={`relative w-full max-w-2xl max-h-[94dvh] rounded-3xl overflow-hidden shadow-2xl border flex flex-col z-10 transition-all ${
           isDark
-            ? "bg-black border-white/15 text-white shadow-black/80"
+            ? "bg-[#18181b] border-white/15 text-white shadow-black/80"
             : "bg-white border-primary/20 text-gray-800 shadow-xl"
         }`}
       >
