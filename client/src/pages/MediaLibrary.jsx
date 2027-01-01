@@ -23,7 +23,7 @@ const CATEGORIES = [
   { id: "documents", label: "Documents", icon: FiFileText },
 ];
 
-const MediaLibrary = () => {
+const MediaLibrary = ({ isSidebarOpen = true }) => {
   const { chats, setSelectedChat, navigate } = useAppContext();
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
@@ -153,7 +153,11 @@ const MediaLibrary = () => {
   };
 
   return (
-    <div className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain p-4 pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] md:p-6 md:pt-8 xl:px-12 2xl:px-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div
+      className={`flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain p-4 pt-[max(3.5rem,calc(env(safe-area-inset-top)+3rem))] md:p-6 ${
+        isSidebarOpen ? "md:pt-8" : "md:pt-16"
+      } xl:px-12 2xl:px-16 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-[padding] duration-300`}
+    >
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>

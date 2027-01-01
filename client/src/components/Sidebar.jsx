@@ -11,6 +11,7 @@ import {
   FiCheck,
   FiImage,
   FiSettings,
+  FiSidebar,
   FiX,
 } from "react-icons/fi";
 
@@ -20,7 +21,7 @@ const getChatTitle = (chat) => {
   return chat.name || "New Chat";
 };
 
-const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
+const Sidebar = ({ isMenuOpen, setIsMenuOpen, isSidebarOpen, setIsSidebarOpen }) => {
   const {
     chats,
     setSelectedChat,
@@ -118,15 +119,31 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
         />
       )}
       <div
-        className={`flex flex-col h-dvh w-72 max-w-[85vw] md:min-w-72 shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white/95 max-md:dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-transparent md:dark:bg-linear-to-b md:dark:from-[#242124]/30 md:dark:to-[#000000]/30 border-r border-[#80609F]/30 backdrop-blur-3xl transition-transform duration-300 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
+        className={`h-dvh shrink-0 overflow-hidden transition-all duration-300 ease-in-out max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 ${
           !isMenuOpen && "max-md:-translate-x-full"
-        }`}
+        } ${
+          isSidebarOpen
+            ? "md:w-72 md:opacity-100 md:border-r md:border-[#80609F]/30"
+            : "md:w-0 md:opacity-0 md:border-r-0 md:pointer-events-none"
+        } max-md:border-r max-md:border-[#80609F]/30`}
       >
-        <img
-          src={theme === "dark" ? logo_full : logo_full_dark}
-          alt="Nexa Logo"
-          className="w-full max-w-32 md:max-w-36"
-        />
+        <div className="relative flex flex-col h-dvh w-72 max-w-[85vw] shrink-0 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white/95 max-md:dark:bg-[#141317]/95 md:bg-transparent md:dark:bg-transparent md:dark:bg-linear-to-b md:dark:from-[#242124]/30 md:dark:to-[#000000]/30 backdrop-blur-3xl">
+          <div className="flex items-center justify-between gap-2">
+            <img
+              src={theme === "dark" ? logo_full : logo_full_dark}
+              alt="Nexa Logo"
+              className="w-full max-w-32 md:max-w-36"
+            />
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(false)}
+              className="hidden md:inline-flex p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              aria-label="Hide sidebar"
+              title="Hide sidebar"
+            >
+              <FiSidebar size={18} />
+            </button>
+          </div>
         <button
           onClick={() => {
             createNewChat();
@@ -303,6 +320,7 @@ const Sidebar = ({ isMenuOpen, setIsMenuOpen }) => {
       >
         <FiX size={20} />
       </button>
+        </div>
       </div>
     </>
   );

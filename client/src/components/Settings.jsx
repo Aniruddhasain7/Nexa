@@ -7,12 +7,10 @@ import {
   FiMoon,
   FiSun,
   FiDatabase,
-  FiInfo,
   FiLogOut,
   FiCheck,
   FiDownload,
   FiTrash2,
-  FiCommand,
   FiShield,
   FiEdit3,
 } from "react-icons/fi";
@@ -132,7 +130,6 @@ const Settings = () => {
     { id: "account", label: "Account & Profile", icon: FiUser },
     { id: "appearance", label: "Appearance & Theme", icon: FiMoon },
     { id: "data", label: "Data & Privacy", icon: FiDatabase },
-    { id: "about", label: "Shortcuts & Info", icon: FiInfo },
   ];
 
   return (
@@ -597,77 +594,6 @@ const Settings = () => {
                       </button>
                     </div>
                   )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeSettingsTab === "about" && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Shortcuts & Info
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Keyboard shortcuts and application architecture details.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 space-y-2.5">
-                <h4 className="text-xs font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-                  <FiCommand size={13} className="text-cyan-500" />
-                  Keyboard Shortcuts
-                </h4>
-                <div className="space-y-1.5">
-                  {[
-                    { label: "Send Prompt", shortcut: "Enter" },
-                    {
-                      label: "Add New Line in Input",
-                      shortcut: "Shift + Enter",
-                    },
-                    { label: "Close Modal / Dialogs", shortcut: "Escape" },
-                  ].map((s, idx) => (
-                    <div
-                      key={idx}
-                      className="flex justify-between items-center py-1.5 border-b last:border-b-0 border-gray-200/60 dark:border-white/5 text-xs"
-                    >
-                      <span className="text-gray-600 dark:text-gray-400">
-                        {s.label}
-                      </span>
-                      <kbd className="px-2 py-0.5 rounded bg-gray-200 dark:bg-white/10 font-mono text-[11px] text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-white/15 shadow-2xs">
-                        {s.shortcut}
-                      </kbd>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10 space-y-3">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={logo}
-                    alt="Nexa Logo"
-                    className="w-10 h-10 object-contain rounded-xl"
-                  />
-                  <div>
-                    <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
-                      Nexa AI Assistant
-                    </h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Version 2.4.0
-                    </p>
-                  </div>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-                  Nexa is your multimodal AI assistant designed for fast text
-                  intelligence, image generation, PDF understanding, and code
-                  assistance.
-                </p>
-                <div className="flex items-center gap-2 pt-2 border-t border-gray-200/60 dark:border-white/5 text-[11px] text-gray-500 dark:text-gray-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>
-                    All Systems Operational • Powered by Gemini & ImageKit
-                  </span>
                 </div>
               </div>
             </div>
